@@ -1073,7 +1073,7 @@ function connectTakes(db){if(!(window.claude&&window.claude.use)||!db)return;
   takeCol.orderBy('created','desc').onSnapshot(s=>{STAKES=s.docs.map(d=>{const x=d.data()||{};return{id:'s'+d.id,doc:d.id,title:String(x.title||'Recording').slice(0,120),genre:GEN[x.genre]?x.genre:'drill',when:String(x.when||'').slice(0,40),dur:+x.dur||0,ext:x.ext==='mp4'?'mp4':'webm',asset:/^[A-Za-z0-9_-]{8,64}$/.test(String(x.asset||''))?String(x.asset):'',created:+x.created||0}}).filter(t=>t.asset);renderTakes()},()=>{})}).catch(()=>{})}
 /* ---------- Mix Room: edit vocals over a beat, autotune ---------- */
 const VX=[];let vxDB=null;
-function vxOpen(){return new Promise(res=>{try{const r=indexedDB.open('beatroom',1);r.onupgradeneeded=()=>r.result.createObjectStore('vox',{keyPath:'id'});r.onsuccess=()=>{vxDB=r.result;res(vxDB)};r.onerror=()=>res(null)}catch(e){res(null)}})}
+function vxOpen(){return new Promise(res=>{try{const r=indexedDB.open('beatroom-vox',1);r.onupgradeneeded=()=>r.result.createObjectStore('vox',{keyPath:'id'});r.onsuccess=()=>{vxDB=r.result;res(vxDB)};r.onerror=()=>res(null)}catch(e){res(null)}})}
 function vxTx(mode,fn){return new Promise(res=>{if(!vxDB)return res(null);try{const t=vxDB.transaction('vox',mode),q=fn(t.objectStore('vox'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>res(null)}catch(e){res(null)}})}
 async function vxLoad(){await vxOpen();const L=await vxTx('readonly',s=>s.getAll());if(L)L.forEach(v=>{if(v&&v.blob&&!VX.find(x=>x.id===v.id))VX.push(v)});VX.sort((a,b)=>b.created-a.created);mxList()}
 async function vxAdd(v){VX.unshift(v);mxList();await vxTx('readwrite',s=>s.put(v))}
@@ -1310,7 +1310,7 @@ async function initAdmin(){if(!SB.on)return;let k=null;
  if(!ADMIN.ok){try{localStorage.removeItem('br-admin')}catch(e){}toast('That admin link isn’t valid.');return}
  document.documentElement.classList.add('is-admin');renderUp();renderMk();renderPicker();toast('Admin mode on: you can upload, rename and remove beats.')}
 /* ---------- saved on this phone (IndexedDB, used outside Claude) ---------- */
-function idbOpen(){return new Promise((ok,no)=>{try{const r=indexedDB.open('beatroom',1);r.onupgradeneeded=()=>r.result.createObjectStore('beats',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}})}
+function idbOpen(){return new Promise((ok,no)=>{try{const r=indexedDB.open('beatroom',2);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('beats'))r.result.createObjectStore('beats',{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}})}
 async function idb(mode,fn){const db=await idbOpen();return new Promise((ok,no)=>{const tx=db.transaction('beats',mode),st=tx.objectStore('beats');const q=fn(st);tx.oncomplete=()=>ok(q&&q.result);tx.onerror=()=>no(tx.error);tx.onabort=()=>no(tx.error)})}
 async function saveLocal(b,btn){if(!b.file)return;btn.disabled=true;btn.textContent='Saving…';
  try{await idb('readwrite',st=>st.put({id:b.id,title:b.title,bpm:b.bpm,key:b.key,dur:b.dur,genre:b.gk,file:b.file,created:Date.now()}));b.saved=true;renderUp();renderPicker();toast(`“${b.title}” saved on this phone ✓`)}
