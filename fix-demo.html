@@ -147,11 +147,11 @@ function analyse(x,sr){
  falls.sort((a,b)=>a-b);const fall=falls.length?falls[falls.length>>1]:4;
  return{noise,loud,snr,spread,tilt:10*Math.log10((pres+1e-9)/(low+1e-9)),mud:10*Math.log10((low+1e-9)/(mid+1e-9)),sibShare:cnt?sibHits/cnt:0,fall,speechTh}}
 function autoSettings(a,level){const m={light:.65,normal:1,strong:1.35}[level],c=v=>Math.round(Math.max(0,Math.min(100,v)));
- const noise=a.snr<18?80:a.snr<28?60:a.snr<40?40:20;
- const echo=a.fall<1.2?70:a.fall<2?55:a.fall<3?40:20;
+ const noise=a.snr<18?85:a.snr<28?70:a.snr<40?55:45;
+ const echo=a.fall<1.2?75:a.fall<2?60:a.fall<3?50:40;
  // target: presence about 8 dB below the low band; positive tone = brighten
- let tone=Math.round(((-8)-a.tilt)*3+(a.mud>3?8:0));tone=Math.max(-25,Math.min(25,tone));
- const ess=a.sibShare>.25?70:a.sibShare>.12?50:30, lev=a.spread>16?75:a.spread>10?55:35;
+ let tone=Math.round(((-8)-a.tilt)*3+(a.mud>3?8:0)+6);tone=Math.max(-25,Math.min(25,tone));
+ const ess=a.sibShare>.25?70:a.sibShare>.12?55:40, lev=a.spread>16?80:a.spread>10?65:50;
  return{noise:c(noise*m),echo:c(echo*m),tone:Math.round(tone*Math.min(m,1.15)),ess:c(ess*m),lev:c(lev*m),pitch:0}}
 
 /* ---------- 2. clean: spectral noise / echo / S / tone ---------- */
@@ -171,7 +171,7 @@ async function spectralClean(x,sr,s,a,onp){
  for(let k=0;k<bins;k++){const f=Math.max(20,k*bin);let g=0;
   g+=tdb*Math.max(-1,Math.min(1,Math.log2(f/900)/2.5));            // warm <-> bright tilt
   if(a&&a.mud>2)g-=Math.min(4,a.mud-1)*Math.exp(-Math.pow(Math.log2(f/320)/.6,2)); // cut muddy boom
-  g+=1.5*Math.exp(-Math.pow(Math.log2(f/3200)/.8,2));              // a touch of clarity
+  g+=3*Math.exp(-Math.pow(Math.log2(f/3200)/.8,2))+1.5*Math.exp(-Math.pow(Math.log2(f/11000)/.7,2));              // a touch of clarity
   let hp=f<60?0:f<110?(f-60)/50:1;                                   // remove rumble & mic pops
   tone[k]=Math.pow(10,g/20)*hp}
  const ns=s.noise/100,es=s.echo/100,ss=s.ess/100;
@@ -313,7 +313,8 @@ let rt=null;SL.forEach(([k])=>{const el=$('#s_'+k);el.oninput=()=>{if(!st.set)st
 document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{st.level=b.dataset.lv;document.querySelectorAll('[data-lv]').forEach(x=>x.classList.toggle('on',x===b));if(st.clean)fixNow()});
 $('[data-lv="normal"]').classList.add('on');
 $('#fixB').onclick=fixNow;$('#resetB').onclick=()=>{if(st.set)st.set.pitch=0;fixNow()};
-$('#abA').onclick=()=>{if(!st.clean){stat('Tap ✨ Fix my sound first.');return}setAB(true)};$('#abB').onclick=()=>setAB(false);
+$('#abA').onclick=()=>{if(!st.clean){stat('Tap ✨ Fix my sound first, then compare.');return}setAB(true);if(!st.playing)playP();nowUI()};$('#abB').onclick=()=>{if(!st.raw)return;setAB(false);if(!st.playing)playP();nowUI()};
+function nowUI(){if(st.raw)stat(st.after&&st.clean?'▶ You’re hearing: AFTER (cleaned)':'▶ You’re hearing: BEFORE (original)')}
 $('#playB').onclick=()=>{if(st.busy)return;st.playing?stopP():playP()};
 const sk=$('#seek');sk.oninput=()=>{dragging=true;$('#tNow').textContent=fmt(sk.value/1000*dur())};sk.onchange=()=>{dragging=false;const was=st.playing;stopP();st.at=sk.value/1000*dur();if(was)playP();else timeUI()};
 function wav(ab){const n=ab.length,sr=ab.sampleRate,b=new ArrayBuffer(44+n*2),v=new DataView(b);let p=0;const S=t=>{for(const c of t)v.setUint8(p++,c.charCodeAt(0))},U=x=>{v.setUint32(p,x,true);p+=4},U2=x=>{v.setUint16(p,x,true);p+=2};
