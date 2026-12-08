@@ -147,10 +147,10 @@ function analyse(x,sr){
  falls.sort((a,b)=>a-b);const fall=falls.length?falls[falls.length>>1]:4;
  return{noise,loud,snr,spread,tilt:10*Math.log10((pres+1e-9)/(low+1e-9)),mud:10*Math.log10((low+1e-9)/(mid+1e-9)),sibShare:cnt?sibHits/cnt:0,fall,speechTh}}
 function autoSettings(a,level){const m={light:.65,normal:1,strong:1.35}[level],c=v=>Math.round(Math.max(0,Math.min(100,v)));
- const noise=a.snr<18?85:a.snr<28?70:a.snr<40?55:45;
+ const noise=a.snr<20?90:a.snr<32?78:a.snr<45?62:48;
  const echo=a.fall<1.2?75:a.fall<2?60:a.fall<3?50:40;
  // target: presence about 8 dB below the low band; positive tone = brighten
- let tone=Math.round(((-8)-a.tilt)*3+(a.mud>3?8:0)+6);tone=Math.max(-25,Math.min(25,tone));
+ let tone=Math.round(((-8)-a.tilt)*3+(a.mud>3?8:0)+3);tone=Math.max(-25,Math.min(25,tone));
  const ess=a.sibShare>.25?70:a.sibShare>.12?55:40, lev=a.spread>16?80:a.spread>10?65:50;
  return{noise:c(noise*m),echo:c(echo*m),tone:Math.round(tone*Math.min(m,1.15)),ess:c(ess*m),lev:c(lev*m),pitch:0}}
 
@@ -170,12 +170,12 @@ async function spectralClean(x,sr,s,a,onp){
  const tone=new Float64Array(bins),tdb=s.tone/50*6;
  for(let k=0;k<bins;k++){const f=Math.max(20,k*bin);let g=0;
   g+=tdb*Math.max(-1,Math.min(1,Math.log2(f/900)/2.5));            // warm <-> bright tilt
-  if(a&&a.mud>2)g-=Math.min(4,a.mud-1)*Math.exp(-Math.pow(Math.log2(f/320)/.6,2)); // cut muddy boom
+  if(a&&a.mud>2)g-=Math.min(3,a.mud-1)*Math.exp(-Math.pow(Math.log2(f/320)/.6,2)); // cut muddy boom
   g+=3*Math.exp(-Math.pow(Math.log2(f/3200)/.8,2))+1.5*Math.exp(-Math.pow(Math.log2(f/11000)/.7,2));              // a touch of clarity
   let hp=f<60?0:f<110?(f-60)/50:1;                                   // remove rumble & mic pops
   tone[k]=Math.pow(10,g/20)*hp}
  const ns=s.noise/100,es=s.echo/100,ss=s.ess/100;
- const over=1+2.2*ns,floorN=Math.pow(10,-ns*22/20),floorR=1-.75*es,D=4,decay=Math.exp(-13.8*D*H/sr/.55);
+ const over=1+2.2*ns,floorN=Math.pow(10,-ns*26/20),floorR=Math.pow(10,-es*18/20),D=4,decay=Math.exp(-13.8*D*H/sr/.55);
  const hist=[];for(let d=0;d<D;d++)hist.push(new Float64Array(bins));let hp=0;
  const gPrev=new Float64Array(bins).fill(1),mag=new Float64Array(bins),g=new Float64Array(bins);
  const sLo=Math.floor(4500/bin),sHi=Math.min(bins-1,Math.floor(11000/bin));let sg=1;
@@ -186,7 +186,7 @@ async function spectralClean(x,sr,s,a,onp){
   const old=hist[hp];
   for(let k=0;k<bins;k++){const m=mag[k]+1e-12;
    let gn=1-over*nprof[k]/m;if(gn<floorN)gn=floorN;
-   let gr=1;if(es>0){const late=old[k]*old[k]*decay;gr=1-1.4*es*late/(m*m);if(gr<floorR)gr=floorR}
+   let gr=1;if(es>0){const late=old[k]*old[k]*decay;gr=1-2.2*es*late/(m*m);if(gr<floorR)gr=floorR}
    let gg=Math.min(gn,gr);
    gg=gg<gPrev[k]?gPrev[k]*.55+gg*.45:gg; // slow fall = less "watery" sound
    g[k]=gg}
@@ -203,10 +203,11 @@ async function spectralClean(x,sr,s,a,onp){
 /* ---------- 3. even volume + polish ---------- */
 function levelVoice(y,sr,s,a){const ls=s.lev/100,L=y.length,win=Math.round(sr*.05),n=Math.ceil(L/win),lv=new Float32Array(n);
  for(let k=0;k<n;k++){let e=0,c=0;for(let j=k*win;j<Math.min(L,(k+1)*win);j++){e+=y[j]*y[j];c++}lv[k]=10*Math.log10(e/(c||1)+1e-12)}
- const sp=[...lv].filter(v=>v>-60).sort((p,q)=>p-q),ref=sp.length?sp[Math.floor(sp.length*.85)]:-20,gate=ref-28;
- const gdb=new Float32Array(n);let cur=0;
- for(let k=0;k<n;k++){let t=0;if(lv[k]>gate){t=(ref-3-lv[k])*ls;t=Math.max(-8,Math.min(12*ls,t))}else t=Math.min(cur,0);
-  cur+=(t-cur)*(t<cur?.5:.18);gdb[k]=cur}
+ const sp=[...lv].filter(v=>v>-90).sort((p,q)=>p-q),ref=sp.length?sp[Math.floor(sp.length*.85)]:-20,floor=sp.length?sp[Math.floor(sp.length*.1)]:-90,gate=Math.max(ref-30,floor+7);
+ const gdb=new Float32Array(n),hold=new Float32Array(n);let cur=0;
+ for(let k=0;k<n;k++){let m=-120;for(let j=Math.max(0,k-7);j<=k;j++)m=Math.max(m,lv[j]);hold[k]=m} // 400 ms look-back: echo tails keep the gain of their word
+ for(let k=0;k<n;k++){let t=0;const h=hold[k];if(h>gate){t=(ref-4-h)*ls;t=Math.max(-8,Math.min(12*ls,t))}else t=-10*ls;
+  cur+=(t-cur)*(t<cur?(h>gate?.35:.12):.35);gdb[k]=cur}
  for(let i=0;i<L;i++){const f=i/win-.5,k=Math.max(0,Math.min(n-1,Math.floor(f))),k2=Math.min(n-1,k+1),u=Math.max(0,Math.min(1,f-k));y[i]*=Math.pow(10,(gdb[k]*(1-u)+gdb[k2]*u)/20)}
  // gentle peak control then loudness to about -16 dB speech level
  let pk=0;for(let i=0;i<L;i++){const v=Math.abs(y[i]);if(v>pk)pk=v}
