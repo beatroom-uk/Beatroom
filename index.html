@@ -540,6 +540,14 @@ html.is-admin .brand::after{content:"ADMIN";font:700 10px Inter,sans-serif;lette
 .lyr.big #lyrTxt{font-size:24px;line-height:1.55;font-weight:700}
 .lyrnote{font-size:12px;color:var(--mut);padding:6px 12px 8px}
 .mxtr{display:flex;align-items:center;gap:12px;margin:6px 0}.mxseek{width:100%;accent-color:var(--acc);min-height:32px;margin-bottom:8px}.mxsel{background:#111;color:#fff;border:1px solid var(--line);padding:8px;font-size:15px;min-height:40px;width:100%}#mxEd.dim .mix,#mxEd.dim .mxtr,#mxEd.dim .mxseek{opacity:.45;pointer-events:none}.mxv.on{outline:2px solid var(--c)}.mixhint a{color:#fff}
+.fxbox{border:1px solid var(--line);padding:12px;margin:10px 0 14px;background:rgba(255,59,47,.05)}
+.fxlv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}.fxlv .chip{min-height:38px;font-size:12px}
+.fxgo{width:100%;font:22px Anton,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:15px;background:var(--acc);color:#fff;border:none;box-shadow:5px 5px 0 #fff;cursor:pointer;margin:2px 0 12px}
+.fxgo:disabled{opacity:.5}
+.fxfound{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.fxfound span{background:rgba(61,220,132,.12);color:#3ddc84;border:1px solid rgba(61,220,132,.35);font:600 12px Inter,sans-serif;padding:4px 8px}
+.fxab{display:grid;grid-template-columns:1fr 1fr;border:1px solid #fff}.fxab button{border:0;background:transparent;color:#fff;font:700 13px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:12px;cursor:pointer}.fxab button.on{background:#fff;color:#000}
+.fxfine summary{cursor:pointer;padding:12px 0 4px;font:700 13px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase}.fxfine .mixr{margin:10px 0}
+.fxab.dim,.fxfine.dim{opacity:.4;pointer-events:none}
 </style>
 </head>
 <body>
@@ -690,6 +698,7 @@ html.is-admin .brand::after{content:"ADMIN";font:700 10px Inter,sans-serif;lette
  </div></div>
  <div class="panel step"><span class="sn">3</span><div class="sbody">
   <h3>My recordings</h3>
+  <div class="acts"><button class="btn pri" id="stFix" hidden>✨ Fix my sound on my last take</button></div>
   <p class="mixhint">🎛 Want autotune, echo or reverb? Your voice from every take is saved in the <a href="#mix"><b>Mix Room</b></a>.</p>
   <div class="takes" id="takes"></div>
  </div></div>
@@ -711,6 +720,20 @@ html.is-admin .brand::after{content:"ADMIN";font:700 10px Inter,sans-serif;lette
   <h3>Edit &amp; mix</h3>
   <div class="mxtr"><button class="btn pri" id="mxPlay">▶ Play mix</button><span class="count" id="mxT">0:00 / 0:00</span></div>
   <input type="range" id="mxSeek" class="mxseek" min="0" max="1000" value="0" aria-label="Position">
+  <div class="fxbox" id="fxBox">
+   <div class="fxlv"><button type="button" class="chip" data-fxl="light">Light</button><button type="button" class="chip" data-fxl="normal">Normal</button><button type="button" class="chip" data-fxl="strong">Strong</button></div>
+   <button class="fxgo" id="fxGo">✨ Fix my sound</button>
+   <div class="fxfound" id="fxFound"></div>
+   <div class="fxab" id="fxAb"><button id="fxAbB">Before</button><button id="fxAbA">After</button></div>
+   <details class="fxfine" id="fxFine"><summary>Fine-tune</summary>
+    <label class="mixr"><span>Background noise <b id="fxv_noise"></b></span><input type="range" id="fx_noise" min="0" max="100"></label>
+    <label class="mixr"><span>Room echo <b id="fxv_echo"></b></span><input type="range" id="fx_echo" min="0" max="100"></label>
+    <label class="mixr"><span>Tone (warm ↔ bright) <b id="fxv_tone"></b></span><input type="range" id="fx_tone" min="-50" max="50"></label>
+    <label class="mixr"><span>Smooth S sounds <b id="fxv_ess"></b></span><input type="range" id="fx_ess" min="0" max="100"></label>
+    <label class="mixr"><span>Even volume <b id="fxv_lev"></b></span><input type="range" id="fx_lev" min="0" max="100"></label>
+    <div class="acts"><button class="btn sm" id="fxReset">Reset to auto</button></div>
+   </details>
+  </div>
   <div class="mix">
    <div class="mixr"><span>🎚 Autotune</span><div class="btpre"><button type="button" class="chip" data-mat="off">Off</button><button type="button" class="chip" data-mat="natural">Natural</button><button type="button" class="chip" data-mat="hard">Hard (T-Pain)</button></div></div>
    <div class="mixr" id="mxKeyRow"><span>🎹 Key</span>
@@ -1128,18 +1151,18 @@ async function pshift(x,sr,tr,sh,prog){
   pIp=ip;pR=r}
  return out}
 async function mxVoc(){if(!MX.v)return null;
- if(!MX.raw){mxStat('Loading your vocal…');try{MX.raw=await ctx().decodeAudioData(await MX.v.blob.arrayBuffer())}catch(e){mxStat('Couldn’t open that vocal.');return null}mxStat(MX.beat?'Ready — tap ▶ Play mix.':'Now choose the beat (step 2).');mxUI()}
- const s=MX.s;if(s.tune==='off'){mxAT('');return MX.raw}
- const key=`${s.tune}|${s.key}|${s.scale}`;if(MX.tuned&&MX.tk===key){mxKeyNote();return MX.tuned}
+ const base=await mxBase();if(!base)return null;
+ const s=MX.s;if(s.tune==='off'){mxAT('');return base}
+ const key=`${s.tune}|${s.key}|${s.scale}|${MX.bk}`;if(MX.trackK!==MX.bk){MX.track=null;MX.trackK=MX.bk}if(MX.tuned&&MX.tk===key){mxKeyNote();return MX.tuned}
  if(MX.busy)return null;MX.busy=true;mxBusy(true);const pr=p=>mxStat(`🎚 Autotuning your voice… ${Math.round(p*100)}%`);
- try{const sr=MX.raw.sampleRate,x=mono(MX.raw);if(!MX.track)MX.track=await pitchTrack(x,sr,pr);
+ try{const sr=base.sampleRate,x=mono(base);if(!MX.track)MX.track=await pitchTrack(x,sr,pr);
   const root=s.scale==='chrom'?0:s.key==='auto'?detectKey(MX.track,s.scale):+s.key;MX.root=root;
   const y=await pshift(x,sr,MX.track,tuneCurve(MX.track,root,s.scale,s.tune),pr);
   const ab=ctx().createBuffer(1,y.length,sr);ab.getChannelData(0).set(y);MX.tuned=ab;MX.tk=key;mxStat('');mxKeyNote();return ab}
  catch(e){console.error(e);mxStat('Autotune didn’t work on this vocal.');return null}
  finally{MX.busy=false;mxBusy(false)}}
 function mxKeyNote(){const s=MX.s;mxAT(s.tune==='off'?'':s.scale==='chrom'?'Snapping to the nearest note':`Tuned to ${NOTES[MX.root]} ${s.scale}${s.key==='auto'?' (found automatically)':''}`)}
-function mxBusy(on){['#mxPlay','#mxSave'].forEach(i=>{const e=$(i);if(e)e.disabled=on})}
+function mxBusy(on){['#mxPlay','#mxSave','#fxGo'].forEach(i=>{const e=$(i);if(e)e.disabled=on})}
 async function mxBeatBuf(){const b=MX.beat;if(!b||b.type!=='file')return null;try{return await loadBuf(b)}catch(e){mxStat('Couldn’t load the beat.');return null}}
 const echoTime=()=>{const b=MX.beat;return b&&+b.bpm>0?Math.min(1.5,60/b.bpm*.75):.33};
 function mxFx(n){if(!n)return;const s=MX.s,v=VOX[s.tone]||VOX.studio;if(n.bG)n.bG.gain.value=s.bv/100;if(n.vG)n.vG.gain.value=s.vv/100;
@@ -1183,21 +1206,156 @@ async function mxSave(){if(!MX.v||MX.busy)return;mxStop();const vb=await mxVoc()
  finally{MX.busy=false;mxBusy(false)}}
 async function mxDownload(){const t=MX.last;if(!t)return;const name=`${t.title}.wav`;
  try{if(downloads){await downloads.save({filename:name,data:t.blob});mxStat('Saved to your phone ✓');return}const a=document.createElement('a');a.href=t.url;a.download=name;document.body.append(a);a.click();a.remove()}catch(e){}}
-function mxOpen(v){mxStop();MX.v=v;MX.raw=MX.tuned=MX.track=null;MX.tk='';MX.at=0;$('#mxDl').hidden=true;
+function mxOpen(v){mxStop();MX.v=v;MX.raw=MX.tuned=MX.track=MX.cleaned=null;MX.tk='';MX.ck='';MX.bk='raw';MX.at=0;$('#mxDl').hidden=true;
  const b=v.beatId&&byId(v.beatId);if(b)mxSetBeat(b);mxList();mxUI();mxStat(b||MX.beat?'Tap ▶ Play mix to hear it.':'Now choose the beat (step 2).');mxVoc().then(()=>mxUI())}
 function mxSetBeat(b){if(!b)return;mxStop();MX.beat=b;mxUI();if(b.type==='file'&&!b.buf)loadBuf(b).then(()=>mxUI()).catch(()=>{})}
-function mxList(){const box=$('#mxList');if(!box)return;
+function mxList(){const box=$('#mxList');if(!box)return;const sf=$('#stFix');if(sf)sf.hidden=!VX.length;
  if(!VX.length){box.innerHTML='<div class="empty">No vocals yet. Record a take in the Studio — your voice is saved here on its own — or upload a vocal below.</div>';return}
  box.innerHTML=VX.map(v=>{const g=GEN[v.genre]||GEN.drill,on=MX.v&&MX.v.id===v.id;return `<div class="take mxv${on?' on':''}" style="--c:${g.col}" data-vx="${esc(v.id)}"><div class="r"><b>${esc(v.title)}</b><span class="count">${esc(v.when||'')} · ${fmt(v.dur||0)}</span></div><div class="acts" style="margin:0"><button class="btn sm${on?' pri':''}" data-vxo="1">${on?'✓ Editing':'Edit this'}</button><button class="btn sm" data-vxd="1">Delete</button></div></div>`}).join('')}
 function mxTime(){const p=mxPos(),d=mxDur(),t=$('#mxT');if(t)t.textContent=fmt(p)+' / '+fmt(d);if(!MX.drag)$('#mxSeek').value=d?Math.round(Math.min(1,p/d)*1000):0}
 function mxUI(){const b=MX.beat,bx=$('#mxBeat');if(!bx)return;
  if(b){bx.style.setProperty('--c',b.col);bx.innerHTML=`<b>${esc(b.title)}</b><span class="meta">${metaHTML(b)}</span>`}else bx.innerHTML='<span class="count">No beat chosen yet</span>';
- $('#mxPlay').textContent=MX.playing?'■ Stop':'▶ Play mix';$('#mxEd').classList.toggle('dim',!MX.v);const s=MX.s;
+ $('#mxPlay').textContent=MX.playing?'■ Stop':'▶ Play mix';try{fxUI()}catch(e){}$('#mxEd').classList.toggle('dim',!MX.v);const s=MX.s;
  document.querySelectorAll('[data-mat]').forEach(e=>e.classList.toggle('on',e.dataset.mat===s.tune));
  document.querySelectorAll('[data-msc]').forEach(e=>e.classList.toggle('on',e.dataset.msc===s.scale));
  document.querySelectorAll('[data-mtone]').forEach(e=>e.classList.toggle('on',e.dataset.mtone===s.tone));
  $('#mxKeyRow').hidden=s.tune==='off';$('#mxKey').value=s.key;$('#mxKey').disabled=s.scale==='chrom';
  [['rev','%'],['echo','%'],['bv','%'],['vv','%'],['nud',' ms']].forEach(([k,u])=>{$('#mx_'+k).value=s[k];$('#mx_'+k+'V').textContent=(k==='nud'&&s[k]>0?'+':'')+s[k]+u});mxTime()}
+/* ---------- Fix my sound (vocal clean-up; tested with tests/fix-sound) ---------- */
+function fxFFT(n){const lev=Math.log2(n),rev=new Uint32Array(n),cs=new Float64Array(n/2),sn=new Float64Array(n/2);
+ for(let i=0;i<n;i++){let r=0;for(let b=0;b<lev;b++)r|=((i>>b)&1)<<(lev-1-b);rev[i]=r}
+ for(let i=0;i<n/2;i++){cs[i]=Math.cos(2*Math.PI*i/n);sn[i]=Math.sin(2*Math.PI*i/n)}
+ return function(re,im,inv){for(let i=0;i<n;i++){const j=rev[i];if(j>i){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+  for(let size=2;size<=n;size<<=1){const h=size>>1,step=n/size;for(let i=0;i<n;i+=size)for(let j=0,k=0;j<h;j++,k+=step){
+   const c=cs[k],s=inv?sn[k]:-sn[k],a=i+j,b=a+h,tr=re[b]*c-im[b]*s,ti=re[b]*s+im[b]*c;re[b]=re[a]-tr;im[b]=im[a]-ti;re[a]+=tr;im[a]+=ti}}
+  if(inv)for(let i=0;i<n;i++){re[i]/=n;im[i]/=n}}}
+
+/* 1. listen: analyse the take ---------- */
+function fxAnalyse(x,sr){
+ const fl=Math.round(sr*.02),nf=Math.floor(x.length/fl),db=new Float32Array(nf);
+ for(let k=0;k<nf;k++){let e=0;for(let j=0;j<fl;j++){const v=x[k*fl+j];e+=v*v}db[k]=10*Math.log10(e/fl+1e-12)}
+ const live=[...db].filter(v=>v>-90).sort((a,b)=>a-b);if(live.length<10)return null;
+ const pct=p=>live[Math.min(live.length-1,Math.floor(live.length*p))];
+ const noise=pct(.1),loud=pct(.95),snr=loud-noise,speechTh=Math.max(noise+10,loud-30);
+ const sp=[...db].filter(v=>v>speechTh).sort((a,b)=>a-b),spread=sp.length?sp[Math.floor(sp.length*.9)]-sp[Math.floor(sp.length*.3)]:0;
+ // spectral balance of speech frames
+ const N=2048,fft=fxFFT(N),re=new Float64Array(N),im=new Float64Array(N),bin=sr/N;let low=0,mid=0,pres=0,sib=0,sibHits=0,cnt=0;
+ const step=Math.max(1,Math.floor(nf/400));
+ for(let k=0;k<nf;k+=step){if(db[k]<speechTh)continue;const i0=k*fl;if(i0+N>x.length)break;
+  for(let j=0;j<N;j++){re[j]=x[i0+j]*(.5-.5*Math.cos(2*Math.PI*j/N));im[j]=0}fft(re,im,false);
+  let a=0,b=0,c=0,d=0,t=0;for(let i=2;i<N/2;i++){const f=i*bin,p=re[i]*re[i]+im[i]*im[i];t+=p;if(f<150)continue;if(f<600)a+=p;else if(f<2000)b+=p;else if(f<5000)c+=p;else if(f<11000)d+=p}
+  low+=a;mid+=b;pres+=c;sib+=d;if(t&&d/t>.25)sibHits++;cnt++}
+ // echo: how slowly the level falls after a loud word stops (dB per 20ms)
+ let falls=[];for(let k=1;k<nf-6;k++){if(db[k-1]>loud-8&&db[k]<db[k-1]-3){const drop=db[k-1]-db[k+5];falls.push(drop/6)}}
+ falls.sort((a,b)=>a-b);const fall=falls.length?falls[falls.length>>1]:4;
+ return{noise,loud,snr,spread,tilt:10*Math.log10((pres+1e-9)/(low+1e-9)),mud:10*Math.log10((low+1e-9)/(mid+1e-9)),sibShare:cnt?sibHits/cnt:0,fall,speechTh}}
+function fxAuto(a,level){const m={light:.65,normal:1,strong:1.35}[level],c=v=>Math.round(Math.max(0,Math.min(100,v)));
+ const noise=a.snr<20?90:a.snr<32?78:a.snr<45?62:48;
+ const echo=a.fall<1.2?75:a.fall<2?60:a.fall<3?50:40;
+ // target: presence about 8 dB below the low band; positive tone = brighten
+ let tone=Math.round(((-8)-a.tilt)*3+(a.mud>3?8:0)+3);tone=Math.max(-25,Math.min(25,tone));
+ const ess=a.sibShare>.25?70:a.sibShare>.12?55:40, lev=a.spread>16?80:a.spread>10?65:50;
+ return{noise:c(noise*m),echo:c(echo*m),tone:Math.round(tone*Math.min(m,1.15)),ess:c(ess*m),lev:c(lev*m),pitch:0}}
+
+/* 2. clean: spectral noise / echo / S / tone ---------- */
+async function fxClean(x,sr,s,a,onp){
+ const N=2048,H=512,fft=fxFFT(N),bins=N/2+1,bin=sr/N,L=x.length,out=new Float32Array(L+N),w=new Float32Array(N);
+ for(let j=0;j<N;j++)w[j]=Math.sqrt(.5-.5*Math.cos(2*Math.PI*j/N));
+ const re=new Float64Array(N),im=new Float64Array(N),frames=Math.ceil(L/H)+1;
+ const get=i=>i>=0&&i<L?x[i]:0;
+ // noise profile from the quietest frames
+ const fe=[];for(let f=0;f<frames;f++){let e=0;const i0=f*H-N/2;for(let j=0;j<N;j+=4){const v=get(i0+j);e+=v*v}fe.push([e,f])}
+ const liveF=fe.filter(v=>v[0]>1e-10).sort((p,q)=>p[0]-q[0]),pick=liveF.slice(0,Math.max(4,Math.floor(liveF.length*.1)));
+ const nprof=new Float64Array(bins);
+ for(const [,f] of pick){const i0=f*H-N/2;for(let j=0;j<N;j++){re[j]=get(i0+j)*w[j];im[j]=0}fft(re,im,false);for(let k=0;k<bins;k++)nprof[k]+=Math.hypot(re[k],im[k])}
+ for(let k=0;k<bins;k++)nprof[k]/=pick.length||1;
+ // fixed tone curve
+ const tone=new Float64Array(bins),tdb=s.tone/50*6;
+ for(let k=0;k<bins;k++){const f=Math.max(20,k*bin);let g=0;
+  g+=tdb*Math.max(-1,Math.min(1,Math.log2(f/900)/2.5));            // warm <-> bright tilt
+  if(a&&a.mud>2)g-=Math.min(3,a.mud-1)*Math.exp(-Math.pow(Math.log2(f/320)/.6,2)); // cut muddy boom
+  g+=3*Math.exp(-Math.pow(Math.log2(f/3200)/.8,2))+1.5*Math.exp(-Math.pow(Math.log2(f/11000)/.7,2));              // a touch of clarity
+  let hp=f<60?0:f<110?(f-60)/50:1;                                   // remove rumble & mic pops
+  tone[k]=Math.pow(10,g/20)*hp}
+ const ns=s.noise/100,es=s.echo/100,ss=s.ess/100;
+ const over=1+2.2*ns,floorN=Math.pow(10,-ns*26/20),floorR=Math.pow(10,-es*18/20),D=4,decay=Math.exp(-13.8*D*H/sr/.55);
+ const hist=[];for(let d=0;d<D;d++)hist.push(new Float64Array(bins));let hp=0;
+ const gPrev=new Float64Array(bins).fill(1),mag=new Float64Array(bins),g=new Float64Array(bins);
+ const sLo=Math.floor(4500/bin),sHi=Math.min(bins-1,Math.floor(11000/bin));let sg=1;
+ for(let f=0;f<frames;f++){
+  if(f%120===0){onp(f/frames);await yieldUI()}
+  const i0=f*H-N/2;for(let j=0;j<N;j++){re[j]=get(i0+j)*w[j];im[j]=0}fft(re,im,false);
+  let et=0,es2=0;for(let k=0;k<bins;k++){const m=Math.hypot(re[k],im[k]);mag[k]=m;const p=m*m;et+=p;if(k>=sLo&&k<=sHi)es2+=p}
+  const old=hist[hp];
+  for(let k=0;k<bins;k++){const m=mag[k]+1e-12;
+   let gn=1-over*nprof[k]/m;if(gn<floorN)gn=floorN;
+   let gr=1;if(es>0){const late=old[k]*old[k]*decay;gr=1-2.2*es*late/(m*m);if(gr<floorR)gr=floorR}
+   let gg=Math.min(gn,gr);
+   gg=gg<gPrev[k]?gPrev[k]*.55+gg*.45:gg; // slow fall = less "watery" sound
+   g[k]=gg}
+  for(let k=0;k<bins;k++){old[k]=mag[k];gPrev[k]=g[k]}hp=(hp+1)%D;
+  // de-ess
+  let target=1;if(ss>0&&et>0){const r=es2/et,th=.42-.2*ss;if(r>th)target=Math.max(.2,Math.pow(th/r,.6+1.6*ss))}
+  sg=target<sg?target:sg*.6+target*.4;
+  for(let k=0;k<bins;k++){let gk=k>0&&k<bins-1?(g[k-1]+2*g[k]+g[k+1])/4:g[k];gk*=tone[k];if(k>=sLo&&k<=sHi)gk*=sg;
+   re[k]*=gk;im[k]*=gk;if(k>0&&k<N/2){re[N-k]=re[k];im[N-k]=-im[k]}}
+  fft(re,im,true);for(let j=0;j<N;j++){const o=i0+j;if(o>=0&&o<L)out[o]+=re[j]*w[j]*.5}}
+ // normalise the overlap-add gain (sqrt-hann^2 at 75% overlap sums to 2)
+ return out.slice(0,L)}
+
+/* 3. even volume + polish ---------- */
+function fxLevel(y,sr,s,a){const ls=s.lev/100,L=y.length,win=Math.round(sr*.05),n=Math.ceil(L/win),lv=new Float32Array(n);
+ for(let k=0;k<n;k++){let e=0,c=0;for(let j=k*win;j<Math.min(L,(k+1)*win);j++){e+=y[j]*y[j];c++}lv[k]=10*Math.log10(e/(c||1)+1e-12)}
+ const sp=[...lv].filter(v=>v>-90).sort((p,q)=>p-q),ref=sp.length?sp[Math.floor(sp.length*.85)]:-20,floor=sp.length?sp[Math.floor(sp.length*.1)]:-90,gate=Math.max(ref-30,floor+7);
+ const gdb=new Float32Array(n),hold=new Float32Array(n);let cur=0;
+ for(let k=0;k<n;k++){let m=-120;for(let j=Math.max(0,k-4);j<=k;j++)m=Math.max(m,lv[j]);hold[k]=m} // 400 ms look-back: echo tails keep the gain of their word
+ for(let k=0;k<n;k++){let t=0;const h=hold[k];if(h>gate){t=(ref-4-h)*ls;t=Math.max(-8,Math.min(12*ls,t))}else t=-10*ls;
+  cur+=(t-cur)*(t<cur?(h>gate?.35:.25):.35);gdb[k]=cur}
+ for(let i=0;i<L;i++){const f=i/win-.5,k=Math.max(0,Math.min(n-1,Math.floor(f))),k2=Math.min(n-1,k+1),u=Math.max(0,Math.min(1,f-k));y[i]*=Math.pow(10,(gdb[k]*(1-u)+gdb[k2]*u)/20)}
+ // gentle peak control then loudness to about -16 dB speech level
+ let pk=0;for(let i=0;i<L;i++){const v=Math.abs(y[i]);if(v>pk)pk=v}
+ let e=0,c=0;for(let i=0;i<L;i+=4){if(Math.abs(y[i])>pk*.05){e+=y[i]*y[i];c++}}const rms=Math.sqrt(e/(c||1));
+ let gain=Math.min(Math.pow(10,-16/20)/(rms||1),.95/(pk||1)*1.3);
+ for(let i=0;i<L;i++){let v=y[i]*gain;if(v>.9)v=.9+.1*Math.tanh((v-.9)/.1);else if(v<-.9)v=-.9-.1*Math.tanh((-v-.9)/.1);y[i]=v}
+ return y}
+
+
+const FXL={light:'Light',normal:'Normal',strong:'Strong'};
+function fxOf(v){if(!v.fix)v.fix={on:false,level:'normal',set:null,auto:null};return v.fix}
+function fxSave(v){vxTx('readwrite',s=>s.put(v))}
+async function mxRaw(){if(MX.raw)return MX.raw;const v=MX.v;if(MX.rawP&&MX.rawV===v)return MX.rawP;MX.rawV=v;MX.rawP=(async()=>{try{return await ctx().decodeAudioData(await v.blob.arrayBuffer())}catch(e){return null}})();mxStat('Loading your vocal…');const b=await MX.rawP;if(MX.v!==v)return null;if(!b){mxStat('Couldn’t open that vocal.');return null}MX.raw=b;mxStat(MX.beat?'Ready — tap ▶ Play mix.':'Now choose the beat (step 2).');mxUI();return MX.raw}
+async function mxBase(){const raw=await mxRaw();if(!raw)return null;const f=fxOf(MX.v);
+ if(!f.on||!f.set){MX.bk='raw';return raw}
+ const key=JSON.stringify(f.set);if(MX.cleaned&&MX.ck===key){MX.bk='fx'+key;return MX.cleaned}
+ if(MX.cleanP&&MX.cleanK===key)return MX.cleanP;MX.cleanK=key;MX.cleanP=mxCleanRun(raw,f,key);const r=await MX.cleanP;MX.cleanP=null;return r}
+async function mxCleanRun(raw,f,key){MX.busy=true;mxBusy(true);
+ try{const sr=raw.sampleRate,x=mono(raw);if(!f.auto)f.auto=fxAnalyse(x,sr);
+  let y=await fxClean(x,sr,f.set,f.auto,p=>mxStat(`✨ Fixing your sound… ${Math.round(p*100)}%`));y=fxLevel(y,sr,f.set,f.auto);
+  const ab=ctx().createBuffer(1,y.length,sr);ab.getChannelData(0).set(y);MX.cleaned=ab;MX.ck=key;MX.bk='fx'+key;mxStat('');return ab}
+ catch(e){console.error(e);mxStat('Couldn’t clean this vocal.');f.on=false;MX.bk='raw';return raw}
+ finally{MX.busy=false;mxBusy(false)}}
+async function mxFixNow(){if(!MX.v){mxStat('Pick a vocal first (step 1).');return}if(MX.busy)return;const raw=await mxRaw();if(!raw)return;const f=fxOf(MX.v);
+ if(!f.auto){f.auto=fxAnalyse(mono(raw),raw.sampleRate);if(!f.auto){mxStat('That vocal is silent.');return}}
+ f.set=fxAuto(f.auto,f.level);delete f.set.pitch;f.on=true;fxSave(MX.v);fxUI();await mxReload(true);if(MX.playing)mxStat('▶ Playing your fixed voice — tap Before to compare.')}
+async function mxReload(autoplay){const was=MX.playing;if(was)mxStop();const r=await mxVoc();mxUI();if(r&&(was||autoplay))await mxPlay();if(r&&!was&&!autoplay)mxStat('Done ✓')}
+function fxUI(){const v=MX.v,f=v?fxOf(v):null,box=$('#fxBox');if(!box)return;
+ document.querySelectorAll('[data-fxl]').forEach(b=>b.classList.toggle('on',!!f&&b.dataset.fxl===f.level));
+ const has=!!(f&&f.set);$('#fxAbB').classList.toggle('on',!has||!f.on);$('#fxAbA').classList.toggle('on',has&&f.on);$('#fxAb').classList.toggle('dim',!has);$('#fxFine').classList.toggle('dim',!has);
+ const s=has?f.set:{noise:0,echo:0,tone:0,ess:0,lev:0};
+ [['noise','%'],['echo','%'],['tone',''],['ess','%'],['lev','%']].forEach(([k,u])=>{$('#fx_'+k).value=s[k];$('#fxv_'+k).textContent=k==='tone'?(s[k]===0?'Neutral':s[k]<0?'Warm '+(-s[k]):'Bright '+s[k]):s[k]+u});
+ const t=[];if(has&&f.on){if(s.noise>=30)t.push('Removed background noise');if(s.echo>=30)t.push('Cut room echo');t.push(s.tone>=8?'Brighter & clearer':s.tone<=-8?'Warmed up':'Balanced tone');if(s.ess>=30)t.push('Smoothed S sounds');if(s.lev>=30)t.push('Evened volume')}
+ $('#fxFound').innerHTML=t.map(x=>'<span>✓ '+x+'</span>').join('');
+ $('#fxGo').textContent=has?'✨ Fix my sound again':'✨ Fix my sound'}
+(function fxBind(){
+ document.querySelectorAll('[data-fxl]').forEach(b=>b.onclick=()=>{if(!MX.v||MX.busy)return;fxOf(MX.v).level=b.dataset.fxl;fxUI();mxFixNow()});
+ $('#fxGo').onclick=mxFixNow;
+ $('#fxAbA').onclick=()=>{const f=MX.v&&fxOf(MX.v);if(!f||!f.set||MX.busy)return;if(!f.on){f.on=true;fxSave(MX.v);fxUI();mxReload(true)}else if(!MX.playing)mxPlay()};
+ $('#fxAbB').onclick=()=>{const f=MX.v&&fxOf(MX.v);if(!f||!f.set||MX.busy)return;if(f.on){f.on=false;fxSave(MX.v);fxUI();mxReload(true)}else if(!MX.playing)mxPlay()};
+ $('#fxReset').onclick=mxFixNow;
+ let t=null;['noise','echo','tone','ess','lev'].forEach(k=>{const el=$('#fx_'+k);el.oninput=()=>{const f=MX.v&&fxOf(MX.v);if(!f||!f.set)return;f.set[k]=+el.value;f.on=true;fxUI();clearTimeout(t);t=setTimeout(()=>{fxSave(MX.v);mxReload(false)},500)}});
+ $('#stFix').onclick=()=>{if(!VX.length)return;location.hash='mix';setTimeout(()=>{mxOpen(VX[0]);mxFixNow()},50)};
+})();
+window.BRFX={fxAnalyse,fxAuto,fxClean,fxLevel,fxFFT}; /* used by tests/fix-sound */
 (function mxBind(){
  $('#mxKey').innerHTML='<option value="auto">Auto (find my key)</option>'+NOTES.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
  $('#mxPlay').onclick=mxPlay;$('#mxSave').onclick=mxSave;$('#mxDl').onclick=mxDownload;$('#mxPickB').onclick=()=>{MX.picking=true;openPicker()};
