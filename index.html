@@ -1412,7 +1412,7 @@ window.BRFX={fxAnalyse,fxAuto,fxClean,fxLevel,fxFFT}; /* used by tests/fix-sound
   catch(err){mxStat('Couldn’t open that file — try an MP3 or M4A.')}};
  mxUI();vxLoad()})();
 /* ---------- shop: "Buy" opens the beat's checkout page (Payhip etc.); family (admins) use every beat free and clean ---------- */
-function safeBuyUrl(u){try{const x=new URL(String(u||'').trim());return x.protocol==='https:'&&x.hostname.includes('.')?x.href:''}catch(e){return ''}}
+function safeBuyUrl(u){try{const x=new URL(String(u||'').trim().replace(/[.,;:!?)\]'"]+$/,''));return x.protocol==='https:'&&x.hostname.includes('.')?x.href:''}catch(e){return ''}}
 function closeBuy(){$('#buysheet').hidden=true}
 function openBuy(b){if(!b||!b.buyUrl)return;const host=new URL(b.buyUrl).hostname.replace(/^www\./,'');$('#byT').textContent='Buy this beat';
  $('#byBody').innerHTML=`<div class="bybeat" style="--c:${b.col}"><b>${esc(b.title)}</b><span class="prod">Prod. by BeatRoom</span></div>
@@ -1427,7 +1427,7 @@ function openBuySet(b){if(!isAdm()||!b||!b.shared)return;$('#byT').textContent='
  <label class="mixr"><span>Product link</span><input class="search" id="byUrl" type="url" inputmode="url" placeholder="https://payhip.com/b/…" value="${esc(b.buyUrl||'')}"></label>
  <label class="mixr"><span>Price shown on the button (optional)</span><input class="search" id="byPrice" maxlength="12" placeholder="e.g. £10" value="${esc(b.buyPrice||'')}"></label>
  <div class="acts"><button class="btn pri" id="bySave">Save</button>${b.buyUrl?'<button class="btn" id="byDel">Remove link</button>':''}</div><div class="status" id="byStat"></div>`;
- const save=async(url,price)=>{const st=$('#byStat');if(url&&!safeBuyUrl(url)){st.textContent='The link must start with https://';return}
+ const save=async(url,price)=>{const st=$('#byStat');url=String(url||'').trim().replace(/[.,;:!?)\]'"]+$/,'');price=String(price||'').trim();if(/^\d+(\.\d{1,2})?$/.test(price))price='£'+price;if(url&&!safeBuyUrl(url)){st.textContent='The link must start with https://';return}
   st.textContent='Saving…';try{const r=await rpc('admin_set_buy',{k:ADMIN.key,beat_id:b.rid,p_url:url?safeBuyUrl(url):'',p_price:price||''});
    if(r.status===404){st.textContent='Run the shop setup SQL in Supabase first (see instructions).';return}if(!r.ok)throw r.status;
    b.buyUrl=url?safeBuyUrl(url):'';b.buyPrice=url?String(price||'').trim().slice(0,12):'';closeBuy();renderList();toast(url?'Shop link saved ✓ Visitors now see a Buy button.':'Shop link removed.')}

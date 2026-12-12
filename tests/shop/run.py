@@ -76,9 +76,9 @@ async def main():
         await card(pg, 'Not For Sale').locator('[data-act="buyset"]').click(); await pg.wait_for_timeout(300)
         await pg.fill('#byUrl', 'http://bad.example'); n0 = len(STATE['calls']); await pg.click('#bySave'); await pg.wait_for_timeout(300)
         res.append(('Non-https link refused, nothing sent', len(STATE['calls']) == n0 and 'https' in await pg.text_content('#byStat'), ''))
-        await pg.fill('#byUrl', 'https://payhip.com/b/NEW1'); await pg.fill('#byPrice', '£20'); await pg.click('#bySave'); await pg.wait_for_timeout(800)
+        await pg.fill('#byUrl', 'https://payhip.com/b/NEW1.'); await pg.fill('#byPrice', '20'); await pg.click('#bySave'); await pg.wait_for_timeout(800)
         c = STATE['calls'][-1] if STATE['calls'] else {}
-        res.append(('Save sends key, beat id, link, price', c.get('k') == KEY and c.get('beat_id') == 2 and c.get('p_url') == 'https://payhip.com/b/NEW1' and c.get('p_price') == '£20', json.dumps({k: c.get(k) for k in ('beat_id', 'p_url', 'p_price')})))
+        res.append(('Save trims stray dot + adds £ to bare price', c.get('k') == KEY and c.get('beat_id') == 2 and c.get('p_url') == 'https://payhip.com/b/NEW1' and c.get('p_price') == '£20', json.dumps({k: c.get(k) for k in ('beat_id', 'p_url', 'p_price')})))
         res.append(('Card shows Shop ✓ after saving', 'Shop ✓' in (await card(pg, 'Not For Sale').locator('[data-act="buyset"]').text_content() or ''), ''))
         await card(pg, 'Not For Sale').locator('[data-act="buyset"]').click(); await pg.wait_for_timeout(300); await pg.click('#byDel'); await pg.wait_for_timeout(800)
         c = STATE['calls'][-1]; res.append(('Remove link sends empty link', c.get('p_url') == '' and c.get('beat_id') == 2, ''))
