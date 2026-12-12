@@ -549,6 +549,10 @@ html.is-admin .brand::after{content:"ADMIN";font:700 10px Inter,sans-serif;lette
 .fxfine summary{cursor:pointer;padding:12px 0 4px;font:700 13px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase}.fxfine .mixr{margin:10px 0}
 .fxab.dim,.fxfine.dim{opacity:.4;pointer-events:none}
 .prod{display:block;font:700 11px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--c,#ff3b2f);margin:2px 0 4px;opacity:.9}
+.btn.buy{background:#ffd84d;color:#000;border-color:#ffd84d}
+.bybeat{border-left:4px solid var(--c);padding:4px 0 4px 10px;margin:4px 0 12px}.bybeat b{font:22px Anton,sans-serif;letter-spacing:.02em;display:block}
+.byprice{font-size:18px;margin:0 0 8px}.bylist{margin:0 0 14px;padding-left:20px;line-height:1.7}.bylist li::marker{content:"✓  ";color:#3ddc84}
+.bygo{display:block;text-align:center;text-decoration:none;margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -758,6 +762,10 @@ html.is-admin .brand::after{content:"ADMIN";font:700 10px Inter,sans-serif;lette
 </div></section>
 </main>
 
+<div class="sheet" id="buysheet" hidden><div class="sheetcard panel" role="dialog" aria-modal="true" aria-labelledby="byT">
+ <div class="shtop"><h2 id="byT">Buy this beat</h2><button class="btn sm" id="byClose">Close</button></div>
+ <div id="byBody"></div>
+</div></div>
 <div class="sheet" id="picksheet" hidden><div class="sheetcard panel" role="dialog" aria-modal="true" aria-labelledby="pkT">
  <div class="shtop"><h2 id="pkT">Choose a beat</h2><button class="btn sm" id="pkClose">Close</button></div>
  <div class="chips" id="schips"></div>
@@ -991,7 +999,7 @@ const metaHTML=b=>`<span class="g">${esc(b.genre)}</span><span>${b.bpm?esc(b.bpm
 const HUE={drill:215,jazz:40,rock:6,rnb:330,afro:145};
 function art(b){const r=mul(b.seed+5);let s=`<svg viewBox="0 0 40 40" preserveAspectRatio="none" aria-hidden="true"><defs><radialGradient id="g${b.id}" cx=".3" cy=".25" r=".9"><stop offset="0" style="stop-color:hsl(${HUE[b.gk]} 30% 30%)"/><stop offset="1" style="stop-color:hsl(${HUE[b.gk]} 26% 10%)"/></radialGradient></defs><rect width="40" height="40" fill="url(#g${b.id})"/>`;
  for(let i=0;i<7;i++)s+=`<rect x="${3+i*5}" y="${(r()*20+12).toFixed(1)}" width="3" height="40" rx="1.5" style="fill:${b.col}" opacity="${(.3+r()*.6).toFixed(2)}"/>`;return s+'</svg>'}
-const cardHTML=b=>`<article class="card row" style="--c:${b.col}" data-id="${b.id}"><div class="cart">${art(b)}${b.up?`<span class="badge">${b.shared?(b.mine?'Your beat · Shared':'Shared'):b.local?(b.saved?'Saved ✓':'Not saved yet'):'Your upload'}</span>`:''}<button class="pp" data-act="play" aria-label="Play ${esc(b.title)}">${IPLAY}</button></div><div class="cb"><b><span class="tt">${esc(b.title)}</span>${(b.shared&&(b.mine||isAdm()))||(b.local&&b.saved)?`<button class="ren" data-act="ren" aria-label="Rename ${esc(b.title)}" title="Rename">✎</button>`:''}</b><span class="prod">Prod. by BeatRoom</span><span class="meta"><span>${b.bpm?esc(b.bpm)+' BPM':'BPM –'}</span><span>${esc(b.key||'Key –')}</span><span>${fmt(b.dur)}</span></span><div class="prog"><i></i></div><div class="ra"><button class="btn sm" data-act="sing">Sing</button>${b.up&&b.asset&&ST.as?'<button class="btn sm" data-act="del">Remove</button>':''}${b.local&&!b.saved?'<button class="btn sm pri" data-act="save">Save</button>':''}${(b.local&&b.saved)||(b.shared&&(b.mine||isAdm()))?'<button class="btn sm" data-act="del">Remove</button>':''}</div></div></article>`;
+const cardHTML=b=>`<article class="card row" style="--c:${b.col}" data-id="${b.id}"><div class="cart">${art(b)}${b.up?`<span class="badge">${b.shared?(b.mine?'Your beat · Shared':'Shared'):b.local?(b.saved?'Saved ✓':'Not saved yet'):'Your upload'}</span>`:''}<button class="pp" data-act="play" aria-label="Play ${esc(b.title)}">${IPLAY}</button></div><div class="cb"><b><span class="tt">${esc(b.title)}</span>${(b.shared&&(b.mine||isAdm()))||(b.local&&b.saved)?`<button class="ren" data-act="ren" aria-label="Rename ${esc(b.title)}" title="Rename">✎</button>`:''}</b><span class="prod">Prod. by BeatRoom</span><span class="meta"><span>${b.bpm?esc(b.bpm)+' BPM':'BPM –'}</span><span>${esc(b.key||'Key –')}</span><span>${fmt(b.dur)}</span></span><div class="prog"><i></i></div><div class="ra"><button class="btn sm" data-act="sing">Sing</button>${!isAdm()&&b.buyUrl?`<button class="btn sm buy" data-act="buy">${b.buyPrice?'Buy '+esc(b.buyPrice):'Buy'}</button>`:''}${isAdm()&&b.shared?`<button class="btn sm" data-act="buyset">🛒 ${b.buyUrl?'Shop ✓':'Shop'}</button>`:''}${b.up&&b.asset&&ST.as?'<button class="btn sm" data-act="del">Remove</button>':''}${b.local&&!b.saved?'<button class="btn sm pri" data-act="save">Save</button>':''}${(b.local&&b.saved)||(b.shared&&(b.mine||isAdm()))?'<button class="btn sm" data-act="del">Remove</button>':''}</div></div></article>`;
 const upTile=g=>`<label class="card uptile" style="--c:${GEN[g].col}"><input type="file" class="upin" data-g="${g}" multiple accept="${ACCEPT}" aria-label="Upload beats to ${GEN[g].name}"><span class="plus">+</span><b>Upload beats</b><span>${SB.on?'Everyone with the link will see it':'Add your own '+GEN[g].name+' beats'} · MP3, WAV, M4A up to 20 MB</span></label>`;
 const INSP={drill:['Central Cee','Unknown T','K-Trap'],jazz:['Ezra Collective','Nubya Garcia','Norah Jones'],rock:['Arctic Monkeys','Royal Blood','Nirvana'],rnb:['J Hus','B Young','Not3s'],afro:['Burna Boy','Rema','Wizkid']};
 const BLURB={afro:'Log drums, shakers and bouncy West African grooves. Upload your afrobeats here.',rnb:'Smooth melodies, guitar strums and bouncy afro rhythms for love songs and vibes. Upload your R&B and afroswing beats here.',drill:'Dark piano, sliding 808s and skippy hi-hats. Upload your UK drill beats here.',jazz:'Smooth chords, swing and late-night grooves. Upload your jazz beats here.',rock:'Guitars, live drums and big choruses. Upload your rock beats here.'};
@@ -1403,12 +1411,36 @@ window.BRFX={fxAnalyse,fxAuto,fxClean,fxLevel,fxFFT}; /* used by tests/fix-sound
    await vxAdd(v);mxOpen(v);MX.raw=ab;mxUI();mxStat('Added ✓ '+(MX.beat?'Tap ▶ Play mix. Use “Line up” if it’s not in time.':'Now choose the beat (step 2).'))}
   catch(err){mxStat('Couldn’t open that file — try an MP3 or M4A.')}};
  mxUI();vxLoad()})();
+/* ---------- shop: "Buy" opens the beat's checkout page (Payhip etc.); family (admins) use every beat free and clean ---------- */
+function safeBuyUrl(u){try{const x=new URL(String(u||'').trim());return x.protocol==='https:'&&x.hostname.includes('.')?x.href:''}catch(e){return ''}}
+function closeBuy(){$('#buysheet').hidden=true}
+function openBuy(b){if(!b||!b.buyUrl)return;const host=new URL(b.buyUrl).hostname.replace(/^www\./,'');$('#byT').textContent='Buy this beat';
+ $('#byBody').innerHTML=`<div class="bybeat" style="--c:${b.col}"><b>${esc(b.title)}</b><span class="prod">Prod. by BeatRoom</span></div>
+ ${b.buyPrice?`<p class="byprice">From <b>${esc(b.buyPrice)}</b></p>`:''}
+ <ul class="bylist"><li>Clean version, with no BeatRoom tag</li><li>Choose your licence on the next page (e.g. MP3, WAV or exclusive)</li><li>Instant download and licence sent to your email</li></ul>
+ <a class="btn pri bygo" id="byGo" href="${esc(b.buyUrl)}" target="_blank" rel="noopener noreferrer">Continue to secure checkout →</a>
+ <p class="mixhint">Checkout happens on <b>${esc(host)}</b>. BeatRoom never sees your card details.</p>`;
+ $('#buysheet').hidden=false}
+function openBuySet(b){if(!isAdm()||!b||!b.shared)return;$('#byT').textContent='Shop link';
+ $('#byBody').innerHTML=`<div class="bybeat" style="--c:${b.col}"><b>${esc(b.title)}</b></div>
+ <p class="mixhint">1. On <b>payhip.com</b>, make a product for this beat and upload the <b>clean</b> file (add MP3 / WAV / exclusive options and prices there).<br>2. Copy the product link and paste it below. Visitors then get a <b>Buy</b> button. Family on the admin link never see it — they use beats free and clean.</p>
+ <label class="mixr"><span>Product link</span><input class="search" id="byUrl" type="url" inputmode="url" placeholder="https://payhip.com/b/…" value="${esc(b.buyUrl||'')}"></label>
+ <label class="mixr"><span>Price shown on the button (optional)</span><input class="search" id="byPrice" maxlength="12" placeholder="£15" value="${esc(b.buyPrice||'')}"></label>
+ <div class="acts"><button class="btn pri" id="bySave">Save</button>${b.buyUrl?'<button class="btn" id="byDel">Remove link</button>':''}</div><div class="status" id="byStat"></div>`;
+ const save=async(url,price)=>{const st=$('#byStat');if(url&&!safeBuyUrl(url)){st.textContent='The link must start with https://';return}
+  st.textContent='Saving…';try{const r=await rpc('admin_set_buy',{k:ADMIN.key,beat_id:b.rid,p_url:url?safeBuyUrl(url):'',p_price:price||''});
+   if(r.status===404){st.textContent='Run the shop setup SQL in Supabase first (see instructions).';return}if(!r.ok)throw r.status;
+   b.buyUrl=url?safeBuyUrl(url):'';b.buyPrice=url?String(price||'').trim().slice(0,12):'';closeBuy();renderList();toast(url?'Shop link saved ✓ Visitors now see a Buy button.':'Shop link removed.')}
+  catch(e){st.textContent='Couldn’t save — check your connection and try again.'}};
+ $('#bySave').onclick=()=>save($('#byUrl').value.trim(),$('#byPrice').value.trim());const del=$('#byDel');if(del)del.onclick=()=>save('','');
+ $('#buysheet').hidden=false}
+$('#byClose').onclick=closeBuy;$('#buysheet').addEventListener('click',e=>{if(e.target.id==='buysheet')closeBuy()});
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const tk=e.target.closest('[data-tsave],[data-tdel]');if(tk){takeAction(tk,tk.dataset.tsave?'save':'del');return}const t=e.target.closest('[data-act],[data-sc],[data-pick]');if(!t)return;const d=t.dataset;
  if(d.sc){scat=d.sc;renderPicker();return}
  if(d.pick){if(MX.picking)mxSetBeat(byId(d.pick));else select(byId(d.pick));closePicker();return}
  const row=t.closest('.row');if(!row)return;const b=byId(row.dataset.id);
- if(d.act==='play'){P.queue=lastList.map(x=>x.id);toggle(b)}else if(d.act==='del'){delBeat(b,t)}else if(d.act==='save'){saveLocal(b,t)}else if(d.act==='ren'){startRename(b,row)}else{select(b);location.hash='studio'}});
+ if(d.act==='play'){P.queue=lastList.map(x=>x.id);toggle(b)}else if(d.act==='del'){delBeat(b,t)}else if(d.act==='save'){saveLocal(b,t)}else if(d.act==='ren'){startRename(b,row)}else if(d.act==='buy'){openBuy(b)}else if(d.act==='buyset'){openBuySet(b)}else{select(b);location.hash='studio'}});
 $('#fplay').onclick=()=>{if(P.b&&P.b.gk===cat){toggle(P.b);return}if(!lastList.length)return;P.queue=lastList.map(b=>b.id);toggle(lastList[0])};
 $('#q').addEventListener('input',e=>{q=e.target.value;renderList()});
 $('#sort').onchange=e=>{sortBy=e.target.value;renderList()};
@@ -1475,7 +1507,7 @@ SB.token=(()=>{let t=null;try{t=localStorage.getItem('br-owner')}catch(e){}if(!t
 SB.hashP=(async()=>{try{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(SB.token));return[...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return null}})();
 const sbPub=p=>`${SB.url}/storage/v1/object/public/beats/${p.split('/').map(encodeURIComponent).join('/')}`;
 function sbBeat(row){const gk=GEN[row.genre]?row.genre:'drill',id='sb-'+row.id,old=UP.find(u=>u.id===id);const b=old||{id,type:'file',up:true,shared:true};
- return Object.assign(b,{gk,genre:GEN[gk].name,col:GEN[gk].col,url:sbPub(String(row.path||'')),title:String(row.title||'Untitled beat').slice(0,120),bpm:+row.bpm>0?Math.round(+row.bpm):'',key:String(row.musical_key||'').slice(0,30),dur:+row.duration||0,desc:'Shared beat',seed:(+row.id||7)*131%9973,rid:+row.id,path:String(row.path||''),mine:!!(SB.hash&&row.owner_hash===SB.hash)})}
+ return Object.assign(b,{gk,genre:GEN[gk].name,col:GEN[gk].col,url:sbPub(String(row.path||'')),title:String(row.title||'Untitled beat').slice(0,120),bpm:+row.bpm>0?Math.round(+row.bpm):'',key:String(row.musical_key||'').slice(0,30),dur:+row.duration||0,desc:'Shared beat',seed:(+row.id||7)*131%9973,rid:+row.id,path:String(row.path||''),buyUrl:safeBuyUrl(row.buy_url),buyPrice:String(row.buy_price||'').trim().slice(0,12),mine:!!(SB.hash&&row.owner_hash===SB.hash)})}
 async function loadShared(){if(!SB.on)return;SB.hash=await SB.hashP;try{const r=await fetch(`${SB.url}/rest/v1/beats?select=*&order=created_at.asc&limit=1000`,{headers:sbH()});if(!r.ok)throw r.status;const rows=await r.json();
   const ids=new Set();rows.forEach(row=>{if(!/^[\w\-./]+$/.test(String(row.path||'')))return;const b=sbBeat(row);ids.add(b.id);if(!UP.includes(b))UP.push(b)});
   for(let i=UP.length-1;i>=0;i--)if(UP[i].shared&&!ids.has(UP[i].id)&&P.b!==UP[i])UP.splice(i,1);renderUp();renderPicker()}
