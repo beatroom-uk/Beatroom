@@ -1425,7 +1425,7 @@ function openBuySet(b){if(!isAdm()||!b||!b.shared)return;$('#byT').textContent='
  $('#byBody').innerHTML=`<div class="bybeat" style="--c:${b.col}"><b>${esc(b.title)}</b></div>
  <p class="mixhint">1. On <b>payhip.com</b>, make a product for this beat and upload the <b>clean</b> file (add MP3 / WAV / exclusive options and prices there).<br>2. Copy the product link and paste it below. Visitors then get a <b>Buy</b> button. Family on the admin link never see it — they use beats free and clean.</p>
  <label class="mixr"><span>Product link</span><input class="search" id="byUrl" type="url" inputmode="url" placeholder="https://payhip.com/b/…" value="${esc(b.buyUrl||'')}"></label>
- <label class="mixr"><span>Price shown on the button (optional)</span><input class="search" id="byPrice" maxlength="12" placeholder="£15" value="${esc(b.buyPrice||'')}"></label>
+ <label class="mixr"><span>Price shown on the button (optional)</span><input class="search" id="byPrice" maxlength="12" placeholder="e.g. £10" value="${esc(b.buyPrice||'')}"></label>
  <div class="acts"><button class="btn pri" id="bySave">Save</button>${b.buyUrl?'<button class="btn" id="byDel">Remove link</button>':''}</div><div class="status" id="byStat"></div>`;
  const save=async(url,price)=>{const st=$('#byStat');if(url&&!safeBuyUrl(url)){st.textContent='The link must start with https://';return}
   st.textContent='Saving…';try{const r=await rpc('admin_set_buy',{k:ADMIN.key,beat_id:b.rid,p_url:url?safeBuyUrl(url):'',p_price:price||''});
