@@ -68,7 +68,6 @@ async def handle(route, req):
     if p.path == '/rest/v1/rpc/admin_add_admin_email':
         d = json.loads(req.post_data or '{}')
         if hashlib.sha256((d.get('k') or '').encode()).hexdigest() != HASH or not w: return await J({'message': 'no'}, 400)
-        if len(S['admins']) >= 3 and w['email'] not in S['admins']: return await J({'message': 'owners full'}, 400)
         S['admins'].add(w['email']); return await route.fulfill(status=204, headers=H)
     if '/rest/v1/beats' in u: return await J([{"id": 1, "title": "Test Beat", "genre": "drill", "bpm": 140, "musical_key": None, "duration": 6, "path": "drill/t.wav", "owner_hash": None}])
     if '/storage/v1/object/public/beats/' in u:
@@ -119,7 +118,7 @@ async def main():
         res.append(('Admin logged out: asked to log in', await pg.is_visible('#acctAdmin') and 'Log in with Google' in await pg.text_content('#acctAdmin'), ''))
         await pg.click('#auIn'); await pg.wait_for_timeout(2000)
         t = await pg.text_content('#acctAdmin')
-        res.append(('Not owner yet: sees no songs', 'can’t see saved songs' in t and 'Amy song' not in t, ''))
+        res.append(('Not owner yet: sees no songs', 'can’t see saved songs yet' in t and 'Amy song' not in t, ''))
         await pg.click('#auMakeAdm'); await pg.wait_for_timeout(1500)
         t = await pg.text_content('#acctAdmin')
         res.append(('After allowing Gmail: sees all songs + names', 'Amy song' in t and 'Zed song' in t and 'Amy' in t and 'Zed' in t, ''))
@@ -130,10 +129,7 @@ async def main():
         await pg.click('#auOut'); await pg.wait_for_timeout(400); USERS['tok-aunt'] = {'id': 'u-aunt', 'email': 'aunt@gmail.com', 'user_metadata': {'full_name': 'Aunt'}}; S['login_as'] = 'tok-aunt'
         await pg.click('#auIn'); await pg.wait_for_timeout(2000); await pg.click('#auMakeAdm'); await pg.wait_for_timeout(1200)
         t = await pg.text_content('#acctAdmin')
-        res.append(('Second owner Gmail allowed (up to 3)', 'Amy song' in t and 'aunt@gmail.com' in S['admins'], ''))
-        S['admins'] |= {'x@gmail.com'}; await pg.click('#auOut'); await pg.wait_for_timeout(400); USERS['tok-sis'] = {'id': 'u-sis', 'email': 'sis@gmail.com', 'user_metadata': {'full_name': 'Sis'}}; S['login_as'] = 'tok-sis'
-        await pg.click('#auIn'); await pg.wait_for_timeout(2000); await pg.click('#auMakeAdm'); await pg.wait_for_timeout(1200); t = await pg.text_content('#acctAdmin')
-        res.append(('4th Gmail refused (3 owners max)', 'already has 3 owners' in t and 'Amy song' not in t and 'sis@gmail.com' not in S['admins'], ''))
+        res.append(('Another owner Gmail (family) allowed', 'Amy song' in t and 'aunt@gmail.com' in S['admins'], ''))
         res.append(('Privacy note says BeatRoom owners', 'owners can see' in (await pg.text_content('#acct')) and 'admins' not in (await pg.text_content('#acct')).lower(), ''))
         await pg.screenshot(path='/tmp/accounts.png', full_page=True); await br.close()
     srv.shutdown()

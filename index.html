@@ -1580,11 +1580,11 @@ function auUI(){const box=$('#acct');if(!box)return;const on=!!AU.user;const pnl
  box.insertAdjacentHTML('beforeend','<p class="mixhint acctnote">🔒 Songs you save are stored online. The BeatRoom owners can see and listen to saved songs. <a href="privacy.html">Privacy policy</a></p>');
  const ab=$('#acctAdmin');if(ab){ab.hidden=!isAdm();
   ab.querySelector('.abody').innerHTML=!on?'<p class="mixhint">Log in with Google (above). Only BeatRoom owners’ Gmails can see everyone’s saved songs.</p>'
-   :!AU.isAdm?`<p class="mixhint">This Gmail (<b>${esc((AU.user&&AU.user.email)||'')}</b>) can’t see saved songs. Only BeatRoom owners can (3 Gmails max).</p><button class="btn pri" id="auMakeAdm">Make this Gmail a BeatRoom owner</button><div class="status" id="auAdmStat"></div>`
+   :!AU.isAdm?`<p class="mixhint">This Gmail (<b>${esc((AU.user&&AU.user.email)||'')}</b>) can’t see saved songs yet. Only BeatRoom owners can.</p><button class="btn pri" id="auMakeAdm">Make this Gmail a BeatRoom owner</button><div class="status" id="auAdmStat"></div>`
    :`<div class="takes">${AU.all.length?AU.all.map(s=>songRow(s,true)).join(''):'<div class="empty">Nobody has saved a song yet.</div>'}</div>`}
  const i=$('#auIn');if(i)i.onclick=auLogin;const o=$('#auOut');if(o)o.onclick=auLogout;
  const m=$('#auMakeAdm');if(m)m.onclick=async()=>{const st=$('#auAdmStat');st.textContent='Checking…';try{const tok=await auToken();const r=await rpc('admin_add_admin_email',{k:ADMIN.key},tok);
-  if(r.status===404){st.textContent='Run the accounts SQL in Supabase first.';return}if(!r.ok){const t=await r.text().catch(()=>'');if(/owners full/i.test(t)){st.textContent='BeatRoom already has 3 owners. Only they can see saved songs.';return}throw r.status}await adminSongsLoad();toast('This Gmail is now a BeatRoom owner ✓')}catch(e){st.textContent='Couldn’t do that — open your admin link again and retry.'}}}
+  if(r.status===404){st.textContent='Run the accounts SQL in Supabase first.';return}if(!r.ok){const t=await r.text().catch(()=>'');throw r.status}await adminSongsLoad();toast('This Gmail is now a BeatRoom owner ✓')}catch(e){st.textContent='Couldn’t do that — open your admin link again and retry.'}}}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-tcloud],[data-sdl],[data-sdel],[data-splay]');if(!b)return;
  if(b.dataset.tcloud){const t=takeList().find(x=>x.id===b.closest('[data-tid]').dataset.tid);if(!t)return;b.disabled=true;b.textContent='Saving…';
   try{await cloudSave(t);b.textContent='☁ Saved ✓';toast('Saved to your account ✓')}catch(err){b.disabled=false;b.textContent='☁ Save to account';toast(err.message||'Couldn’t save.')}return}
