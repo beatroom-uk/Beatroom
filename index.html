@@ -548,6 +548,7 @@ html.is-admin .brand::after{content:"ADMIN";font:700 10px Inter,sans-serif;lette
 .fxab{display:grid;grid-template-columns:1fr 1fr;border:1px solid #fff}.fxab button{border:0;background:transparent;color:#fff;font:700 13px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:12px;cursor:pointer}.fxab button.on{background:#fff;color:#000}
 .fxfine summary{cursor:pointer;padding:12px 0 4px;font:700 13px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase}.fxfine .mixr{margin:10px 0}
 .fxab.dim,.fxfine.dim{opacity:.4;pointer-events:none}
+.prod{display:block;font:700 11px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--c,#ff3b2f);margin:2px 0 4px;opacity:.9}
 </style>
 </head>
 <body>
@@ -940,10 +941,34 @@ function pos(){const b=P.b;if(!b)return 0;if(!P.playing)return P.paused[b.id]||0
  return b.type==='file'?P.off+(c.currentTime-P.t0):P.s0*sdOf(b)+(c.currentTime-P.t0)}
 function silence(){clearInterval(P.timer);P.timer=null;clearTimeout(P.endT);
  if(P.syn){const s=P.syn,now=P.ctx.currentTime;s.out.gain.setTargetAtTime(0,now,.02);setTimeout(()=>s.out.disconnect(),400);P.syn=null}
- if(P.src){try{P.src.stop()}catch(e){}P.src=null}}
+ if(P.src){try{P.src.stop()}catch(e){}P.src=null}
+ if(P.tags){P.tags.forEach(t=>{try{t.s.stop()}catch(e){}});P.tags=null}}
+/* ---------- producer tag: a short BeatRoom sound logo at the start and every 28 s (admins hear beats clean) ---------- */
+const TAG={buf:null,first:.6,every:28,vol:.85,on:()=>!isAdm()};
+async function makeTag(){const sr=44100,L=1.5,OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OC)return null;const oc=new OC(2,Math.ceil(sr*L),sr);
+ const out=oc.createGain();out.connect(oc.destination);
+ const nb=oc.createBuffer(1,sr,sr),nd=nb.getChannelData(0);let z=7;for(let i=0;i<nd.length;i++){z=(Math.imul(z,1664525)+1013904223)>>>0;nd[i]=z/2147483648-1}
+ // riser
+ const n=oc.createBufferSource();n.buffer=nb;const bp=oc.createBiquadFilter();bp.type='bandpass';bp.Q.value=2.5;bp.frequency.setValueAtTime(500,0);bp.frequency.exponentialRampToValueAtTime(7000,.34);
+ const ng=oc.createGain();ng.gain.setValueAtTime(0,0);ng.gain.linearRampToValueAtTime(.35,.32);ng.gain.linearRampToValueAtTime(0,.37);n.connect(bp);bp.connect(ng);ng.connect(out);n.start(0);n.stop(.4);
+ // impact
+ const k=oc.createOscillator();k.frequency.setValueAtTime(110,.36);k.frequency.exponentialRampToValueAtTime(42,.62);const kg=oc.createGain();kg.gain.setValueAtTime(0,.36);kg.gain.linearRampToValueAtTime(.9,.365);kg.gain.exponentialRampToValueAtTime(.001,.85);k.connect(kg);kg.connect(out);k.start(.36);k.stop(.9);
+ // two-note "Beat-Room" bell motif with a stereo echo
+ const dl=oc.createDelay(1),fb=oc.createGain(),pan=oc.createStereoPanner?oc.createStereoPanner():null;dl.delayTime.value=.19;fb.gain.value=.35;dl.connect(fb);fb.connect(dl);if(pan){pan.pan.value=.6;dl.connect(pan);pan.connect(out)}else dl.connect(out);
+ [[.37,880],[.56,659.25]].forEach(([t,f])=>{const c=oc.createOscillator(),m=oc.createOscillator(),mg=oc.createGain(),g=oc.createGain();c.frequency.value=f;m.frequency.value=f*3.5;
+  mg.gain.setValueAtTime(f*2.2,t);mg.gain.exponentialRampToValueAtTime(f*.05,t+.5);m.connect(mg);mg.connect(c.frequency);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.42,t+.006);g.gain.exponentialRampToValueAtTime(.001,t+.75);c.connect(g);g.connect(out);g.connect(dl);
+  const o=oc.createOscillator();o.frequency.value=f/2;const og=oc.createGain();og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(.22,t+.01);og.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(og);og.connect(out);
+  [c,m,o].forEach(x=>{x.start(t);x.stop(t+.8)})});
+ const b=await oc.startRendering();let pk=0;for(let ch=0;ch<2;ch++)for(const v of b.getChannelData(ch))pk=Math.max(pk,Math.abs(v));for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<d.length;i++)d[i]=Math.tanh(2.2*d[i]/(pk||1))/Math.tanh(2.2)*.9}
+ return b}
+makeTag().then(b=>{TAG.buf=b}).catch(()=>{});
+function tagTimes(dur,at){const t=[];if(!dur)return t;for(let x=TAG.first;x<dur-1;x+=TAG.every)if(x>=at-.05)t.push(x);return t}
+function scheduleTags(c,dest,when,at,dur){const list=[];if(!TAG.buf||!TAG.on())return list;const g=c.createGain();g.gain.value=TAG.vol;g.connect(dest);
+ for(const x of tagTimes(dur,at)){const s=c.createBufferSource();s.buffer=TAG.buf;s.connect(g);s.start(when+(x-at));list.push({s,x})}return list}
 function start(b,at=0,opt={}){const c=ctx();silence();P.b=b;P.playing=true;P.onEnd=opt.onEnd||null;
  const sd=b.type==='file'?0:sdOf(b),lead=.08+(opt.countIn&&b.type!=='file'?sd*16:0),now=c.currentTime;
- P.t0=now+lead;
+ P.t0=now+lead;{const at0=b.type==='file'?at:Math.floor(at/(sd||1))*sd;P.tags=scheduleTags(c,P.beatGain,P.t0,at0,+b.dur||(b.buf&&b.buf.duration)||0);P.tagTimes=P.tags.map(t=>t.x)}
  if(b.type==='file'){const s=P.src=c.createBufferSource();s.buffer=b.buf;s.connect(P.beatGain);P.off=at;s.start(P.t0,at);s.onended=()=>{if(P.src===s)finish()}}
  else{P.syn=new Synth(c,P.beatGain);P.syn.out.gain.value=b.lvl;const step=Math.floor(at/sd);P.s0=P.step=step;P.next=P.t0;
   if(opt.countIn)for(let k=0;k<4;k++)P.syn.rim(now+.08+k*sd*4,k?.6:1);
@@ -966,7 +991,7 @@ const metaHTML=b=>`<span class="g">${esc(b.genre)}</span><span>${b.bpm?esc(b.bpm
 const HUE={drill:215,jazz:40,rock:6,rnb:330,afro:145};
 function art(b){const r=mul(b.seed+5);let s=`<svg viewBox="0 0 40 40" preserveAspectRatio="none" aria-hidden="true"><defs><radialGradient id="g${b.id}" cx=".3" cy=".25" r=".9"><stop offset="0" style="stop-color:hsl(${HUE[b.gk]} 30% 30%)"/><stop offset="1" style="stop-color:hsl(${HUE[b.gk]} 26% 10%)"/></radialGradient></defs><rect width="40" height="40" fill="url(#g${b.id})"/>`;
  for(let i=0;i<7;i++)s+=`<rect x="${3+i*5}" y="${(r()*20+12).toFixed(1)}" width="3" height="40" rx="1.5" style="fill:${b.col}" opacity="${(.3+r()*.6).toFixed(2)}"/>`;return s+'</svg>'}
-const cardHTML=b=>`<article class="card row" style="--c:${b.col}" data-id="${b.id}"><div class="cart">${art(b)}${b.up?`<span class="badge">${b.shared?(b.mine?'Your beat · Shared':'Shared'):b.local?(b.saved?'Saved ✓':'Not saved yet'):'Your upload'}</span>`:''}<button class="pp" data-act="play" aria-label="Play ${esc(b.title)}">${IPLAY}</button></div><div class="cb"><b><span class="tt">${esc(b.title)}</span>${(b.shared&&(b.mine||isAdm()))||(b.local&&b.saved)?`<button class="ren" data-act="ren" aria-label="Rename ${esc(b.title)}" title="Rename">✎</button>`:''}</b><span class="meta"><span>${b.bpm?esc(b.bpm)+' BPM':'BPM –'}</span><span>${esc(b.key||'Key –')}</span><span>${fmt(b.dur)}</span></span><div class="prog"><i></i></div><div class="ra"><button class="btn sm" data-act="sing">Sing</button>${b.up&&b.asset&&ST.as?'<button class="btn sm" data-act="del">Remove</button>':''}${b.local&&!b.saved?'<button class="btn sm pri" data-act="save">Save</button>':''}${(b.local&&b.saved)||(b.shared&&(b.mine||isAdm()))?'<button class="btn sm" data-act="del">Remove</button>':''}</div></div></article>`;
+const cardHTML=b=>`<article class="card row" style="--c:${b.col}" data-id="${b.id}"><div class="cart">${art(b)}${b.up?`<span class="badge">${b.shared?(b.mine?'Your beat · Shared':'Shared'):b.local?(b.saved?'Saved ✓':'Not saved yet'):'Your upload'}</span>`:''}<button class="pp" data-act="play" aria-label="Play ${esc(b.title)}">${IPLAY}</button></div><div class="cb"><b><span class="tt">${esc(b.title)}</span>${(b.shared&&(b.mine||isAdm()))||(b.local&&b.saved)?`<button class="ren" data-act="ren" aria-label="Rename ${esc(b.title)}" title="Rename">✎</button>`:''}</b><span class="prod">Prod. by BeatRoom</span><span class="meta"><span>${b.bpm?esc(b.bpm)+' BPM':'BPM –'}</span><span>${esc(b.key||'Key –')}</span><span>${fmt(b.dur)}</span></span><div class="prog"><i></i></div><div class="ra"><button class="btn sm" data-act="sing">Sing</button>${b.up&&b.asset&&ST.as?'<button class="btn sm" data-act="del">Remove</button>':''}${b.local&&!b.saved?'<button class="btn sm pri" data-act="save">Save</button>':''}${(b.local&&b.saved)||(b.shared&&(b.mine||isAdm()))?'<button class="btn sm" data-act="del">Remove</button>':''}</div></div></article>`;
 const upTile=g=>`<label class="card uptile" style="--c:${GEN[g].col}"><input type="file" class="upin" data-g="${g}" multiple accept="${ACCEPT}" aria-label="Upload beats to ${GEN[g].name}"><span class="plus">+</span><b>Upload beats</b><span>${SB.on?'Everyone with the link will see it':'Add your own '+GEN[g].name+' beats'} · MP3, WAV, M4A up to 20 MB</span></label>`;
 const INSP={drill:['Central Cee','Unknown T','K-Trap'],jazz:['Ezra Collective','Nubya Garcia','Norah Jones'],rock:['Arctic Monkeys','Royal Blood','Nirvana'],rnb:['J Hus','B Young','Not3s'],afro:['Burna Boy','Rema','Wizkid']};
 const BLURB={afro:'Log drums, shakers and bouncy West African grooves. Upload your afrobeats here.',rnb:'Smooth melodies, guitar strums and bouncy afro rhythms for love songs and vibes. Upload your R&B and afroswing beats here.',drill:'Dark piano, sliding 808s and skippy hi-hats. Upload your UK drill beats here.',jazz:'Smooth chords, swing and late-night grooves. Upload your jazz beats here.',rock:'Guitars, live drums and big choruses. Upload your rock beats here.'};
@@ -1171,7 +1196,8 @@ function mxBuild(c,out,when,at,vbuf,beatBuf){const s=MX.s,b=MX.beat,n={};
  const bG=c.createGain();bG.connect(out);n.bG=bG;
  if(b){if(b.type==='file'){if(beatBuf&&at<beatBuf.duration){const src=c.createBufferSource();src.buffer=beatBuf;src.connect(bG);src.start(when,at);n.bs=src}}
   else{const syn=new Synth(c,bG);syn.out.gain.value=b.lvl||1;const sd=sdOf(b),total=b.bars*16;
-   for(let st=Math.max(0,Math.ceil(at/sd-1e-6));st<total;st++){try{GEN[b.gk].play(syn,b,Math.floor(st/16),st%16,when+st*sd-at,sd)}catch(e){}}n.syn=syn}}
+   for(let st=Math.max(0,Math.ceil(at/sd-1e-6));st<total;st++){try{GEN[b.gk].play(syn,b,Math.floor(st/16),st%16,when+st*sd-at,sd)}catch(e){}}n.syn=syn}
+  n.tags=scheduleTags(c,bG,when,at,b.type==='file'?(beatBuf?beatBuf.duration:+b.dur||0):+b.dur||0);MX.tagTimes=n.tags.map(t=>t.x)}
  if(vbuf){const src=c.createBufferSource();src.buffer=vbuf;const vG=c.createGain(),fx=buildVox(c);src.connect(vG);vG.connect(fx.in);fx.out.connect(out);
   const es=c.createGain(),dl=c.createDelay(2),fb=c.createGain(),lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;dl.delayTime.value=echoTime();fb.gain.value=.38;
   fx.out.connect(es);es.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(out);Object.assign(n,{vs:src,vG,fx,es});
@@ -1186,7 +1212,7 @@ async function mxPlay(){if(MX.playing){mxStop();return}if(!MX.v){mxStat('Pick a 
  MX.nodes=mxBuild(c,MX.bus,when,MX.at,vb,bb);MX.t0=when-MX.at;MX.playing=true;mxUI();requestAnimationFrame(mxTick)}
 function mxStop(){if(!MX.playing)return;MX.at=Math.min(mxPos(),mxDur());MX.playing=false;const bus=MX.bus,n=MX.nodes||{};MX.bus=MX.nodes=null;
  try{bus.gain.setTargetAtTime(0,P.ctx.currentTime,.015)}catch(e){}
- setTimeout(()=>{['bs','vs'].forEach(k=>{try{n[k]&&n[k].stop()}catch(e){}});try{n.syn&&n.syn.out.disconnect()}catch(e){}try{bus.disconnect()}catch(e){}},150);mxUI()}
+ setTimeout(()=>{['bs','vs'].forEach(k=>{try{n[k]&&n[k].stop()}catch(e){}});(n.tags||[]).forEach(t=>{try{t.s.stop()}catch(e){}});try{n.syn&&n.syn.out.disconnect()}catch(e){}try{bus.disconnect()}catch(e){}},150);mxUI()}
 function mxTick(){if(!MX.playing)return;if(mxPos()>=mxDur()){mxStop();MX.at=0;mxUI();return}mxTime();requestAnimationFrame(mxTick)}
 let mxRT=null;function mxRestart(){clearTimeout(mxRT);if(!MX.playing)return;mxRT=setTimeout(()=>{if(MX.playing){mxStop();mxPlay()}},250)}
 function wavBlob(ab){const ch=ab.numberOfChannels,n=ab.length,sr=ab.sampleRate,buf=new ArrayBuffer(44+n*ch*2),v=new DataView(buf);let p=0;
@@ -1355,6 +1381,7 @@ function fxUI(){const v=MX.v,f=v?fxOf(v):null,box=$('#fxBox');if(!box)return;
  let t=null;['noise','echo','tone','ess','lev'].forEach(k=>{const el=$('#fx_'+k);el.oninput=()=>{const f=MX.v&&fxOf(MX.v);if(!f||!f.set)return;f.set[k]=+el.value;f.on=true;fxUI();clearTimeout(t);t=setTimeout(()=>{fxSave(MX.v);mxReload(false)},500)}});
  $('#stFix').onclick=()=>{if(!VX.length)return;location.hash='mix';setTimeout(()=>{mxOpen(VX[0]);mxFixNow()},50)};
 })();
+window.BRTAG={make:makeTag,buf:()=>TAG.buf,times:()=>P.tagTimes||[],mix:()=>MX.tagTimes||[],cfg:TAG,on:()=>TAG.on()};
 window.BRFX={fxAnalyse,fxAuto,fxClean,fxLevel,fxFFT}; /* used by tests/fix-sound */
 (function mxBind(){
  $('#mxKey').innerHTML='<option value="auto">Auto (find my key)</option>'+NOTES.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
