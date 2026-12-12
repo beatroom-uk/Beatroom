@@ -716,7 +716,7 @@ html.is-admin .brand::after{content:"ADMIN";font:700 10px Inter,sans-serif;lette
   <div id="acct"></div>
  </div></div>
  <div class="panel step" id="acctAdmin" hidden><span class="sn">★</span><div class="sbody">
-  <h3>All saved songs (admin)</h3>
+  <h3>All saved songs (owners)</h3>
   <div class="abody"></div>
  </div></div>
 </div></section>
@@ -1577,14 +1577,14 @@ function auUI(){const box=$('#acct');if(!box)return;const on=!!AU.user;const pnl
  box.innerHTML=on?`<p class="mixhint">Logged in as <b>${esc(auName())}</b> · <button class="linkbtn" id="auOut">Log out</button></p>
    <div class="takes" id="cloudList">${AU.songs.length?AU.songs.map(s=>songRow(s,false)).join(''):'<div class="empty">No saved songs yet. Tap <b>☁ Save to account</b> on any recording above.</div>'}</div>`
   :`<p class="mixhint">Log in to keep your songs safe and get them back on any phone.</p><button class="gbtn" id="auIn"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.7-3-.7-4.7s.3-3.2.7-4.7l-7.8-6C1 16.5 0 20.1 0 24s1 7.5 2.6 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.4 0-11.7-4.1-13.6-9.8l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>`;
- box.insertAdjacentHTML('beforeend','<p class="mixhint acctnote">🔒 Songs you save are stored online. BeatRoom admins can see and listen to saved songs. <a href="privacy.html">Privacy policy</a></p>');
+ box.insertAdjacentHTML('beforeend','<p class="mixhint acctnote">🔒 Songs you save are stored online. The BeatRoom owners can see and listen to saved songs. <a href="privacy.html">Privacy policy</a></p>');
  const ab=$('#acctAdmin');if(ab){ab.hidden=!isAdm();
-  ab.querySelector('.abody').innerHTML=!on?'<p class="mixhint">Log in with Google (above) to see everyone’s saved songs.</p>'
-   :!AU.isAdm?`<p class="mixhint">This Gmail (<b>${esc((AU.user&&AU.user.email)||'')}</b>) isn’t an admin yet.</p><button class="btn pri" id="auMakeAdm">Allow this Gmail to see all songs</button><div class="status" id="auAdmStat"></div>`
+  ab.querySelector('.abody').innerHTML=!on?'<p class="mixhint">Log in with Google (above). Only BeatRoom owners’ Gmails can see everyone’s saved songs.</p>'
+   :!AU.isAdm?`<p class="mixhint">This Gmail (<b>${esc((AU.user&&AU.user.email)||'')}</b>) can’t see saved songs. Only BeatRoom owners can (3 Gmails max).</p><button class="btn pri" id="auMakeAdm">Make this Gmail a BeatRoom owner</button><div class="status" id="auAdmStat"></div>`
    :`<div class="takes">${AU.all.length?AU.all.map(s=>songRow(s,true)).join(''):'<div class="empty">Nobody has saved a song yet.</div>'}</div>`}
  const i=$('#auIn');if(i)i.onclick=auLogin;const o=$('#auOut');if(o)o.onclick=auLogout;
  const m=$('#auMakeAdm');if(m)m.onclick=async()=>{const st=$('#auAdmStat');st.textContent='Checking…';try{const tok=await auToken();const r=await rpc('admin_add_admin_email',{k:ADMIN.key},tok);
-  if(r.status===404){st.textContent='Run the accounts SQL in Supabase first.';return}if(!r.ok)throw r.status;await adminSongsLoad();toast('This Gmail can now see all saved songs ✓')}catch(e){st.textContent='Couldn’t do that — open your admin link again and retry.'}}}
+  if(r.status===404){st.textContent='Run the accounts SQL in Supabase first.';return}if(!r.ok){const t=await r.text().catch(()=>'');if(/owners full/i.test(t)){st.textContent='BeatRoom already has 3 owners. Only they can see saved songs.';return}throw r.status}await adminSongsLoad();toast('This Gmail is now a BeatRoom owner ✓')}catch(e){st.textContent='Couldn’t do that — open your admin link again and retry.'}}}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-tcloud],[data-sdl],[data-sdel],[data-splay]');if(!b)return;
  if(b.dataset.tcloud){const t=takeList().find(x=>x.id===b.closest('[data-tid]').dataset.tid);if(!t)return;b.disabled=true;b.textContent='Saving…';
   try{await cloudSave(t);b.textContent='☁ Saved ✓';toast('Saved to your account ✓')}catch(err){b.disabled=false;b.textContent='☁ Save to account';toast(err.message||'Couldn’t save.')}return}
