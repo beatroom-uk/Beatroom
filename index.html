@@ -553,6 +553,7 @@ html.is-admin .brand::after{content:"ADMIN";font:700 10px Inter,sans-serif;lette
 .bybeat{border-left:4px solid var(--c);padding:4px 0 4px 10px;margin:4px 0 12px}.bybeat b{font:22px Anton,sans-serif;letter-spacing:.02em;display:block}
 .byprice{font-size:18px;margin:0 0 8px}.bylist{margin:0 0 14px;padding-left:20px;line-height:1.7}.bylist li::marker{content:"✓  ";color:#3ddc84}
 .bygo{display:block;text-align:center;text-decoration:none;margin-bottom:10px}
+.byall{display:flex;gap:10px;align-items:flex-start;margin:6px 0 4px;font-size:14px;line-height:1.4}.byall input{width:22px;height:22px;flex:none;accent-color:var(--acc)}
 </style>
 </head>
 <body>
@@ -1389,6 +1390,7 @@ function fxUI(){const v=MX.v,f=v?fxOf(v):null,box=$('#fxBox');if(!box)return;
  let t=null;['noise','echo','tone','ess','lev'].forEach(k=>{const el=$('#fx_'+k);el.oninput=()=>{const f=MX.v&&fxOf(MX.v);if(!f||!f.set)return;f.set[k]=+el.value;f.on=true;fxUI();clearTimeout(t);t=setTimeout(()=>{fxSave(MX.v);mxReload(false)},500)}});
  $('#stFix').onclick=()=>{if(!VX.length)return;location.hash='mix';setTimeout(()=>{mxOpen(VX[0]);mxFixNow()},50)};
 })();
+window.BRSHOP={allBeatsLink:()=>allBeatsLink(),applyAllLink:b=>applyAllLink(b)};
 window.BRTAG={make:makeTag,buf:()=>TAG.buf,times:()=>P.tagTimes||[],mix:()=>MX.tagTimes||[],cfg:TAG,on:()=>TAG.on()};
 window.BRFX={fxAnalyse,fxAuto,fxClean,fxLevel,fxFFT}; /* used by tests/fix-sound */
 (function mxBind(){
@@ -1413,12 +1415,18 @@ window.BRFX={fxAnalyse,fxAuto,fxClean,fxLevel,fxFFT}; /* used by tests/fix-sound
  mxUI();vxLoad()})();
 /* ---------- shop: "Buy" opens the beat's checkout page (Payhip etc.); family (admins) use every beat free and clean ---------- */
 function safeBuyUrl(u){try{const x=new URL(String(u||'').trim().replace(/[.,;:!?)\]'"]+$/,''));return x.protocol==='https:'&&x.hostname.includes('.')?x.href:''}catch(e){return ''}}
+function isProductLink(u){try{return /^\/(b|buy)\b/.test(new URL(u).pathname)}catch(e){return false}}
+/* the "all beats" link = a store link (not a single product) used by 2+ beats, or by the only beat */
+function allBeatsLink(){const c={};UP.filter(b=>b.shared&&b.buyUrl&&!isProductLink(b.buyUrl)).forEach(b=>{const k=b.buyUrl;c[k]=c[k]||{n:0,price:b.buyPrice};c[k].n++});
+ let best=null;for(const k in c)if(!best||c[k].n>best.n)best={url:k,n:c[k].n,price:c[k].price};const total=UP.filter(b=>b.shared).length;return best&&(best.n>=2||total===1)?best:null}
+async function applyAllLink(newBeat){const a=allBeatsLink();if(!a||!isAdm()||!newBeat||newBeat.buyUrl)return;
+ try{const r=await rpc('admin_set_buy',{k:ADMIN.key,beat_id:newBeat.rid,p_url:a.url,p_price:a.price||''});if(r.ok){newBeat.buyUrl=a.url;newBeat.buyPrice=a.price||''}}catch(e){}}
 function closeBuy(){$('#buysheet').hidden=true}
 function openBuy(b){if(!b||!b.buyUrl)return;const host=new URL(b.buyUrl).hostname.replace(/^www\./,'');$('#byT').textContent='Buy this beat';
  $('#byBody').innerHTML=`<div class="bybeat" style="--c:${b.col}"><b>${esc(b.title)}</b><span class="prod">Prod. by BeatRoom</span></div>
  ${b.buyPrice?`<p class="byprice">From <b>${esc(b.buyPrice)}</b></p>`:''}
- <ul class="bylist"><li>Clean version, with no BeatRoom tag</li><li>Choose your licence on the next page (e.g. MP3, WAV or exclusive)</li><li>Instant download and licence sent to your email</li></ul>
- <a class="btn pri bygo" id="byGo" href="${esc(b.buyUrl)}" target="_blank" rel="noopener noreferrer">Continue to secure checkout →</a>
+ <ul class="bylist"><li>Clean version, with no BeatRoom tag</li>${isProductLink(b.buyUrl)?'<li>Choose your licence on the next page (e.g. MP3, WAV or exclusive)</li>':`<li>In the store, tap <b>${esc(b.title)}</b>, then <b>Buy Now</b></li>`}<li>Instant download sent to your email</li></ul>
+ <a class="btn pri bygo" id="byGo" href="${esc(b.buyUrl)}" target="_blank" rel="noopener noreferrer">${isProductLink(b.buyUrl)?'Continue to secure checkout →':'Open the BeatRoom store →'}</a>
  <p class="mixhint">Checkout happens on <b>${esc(host)}</b>. BeatRoom never sees your card details.</p>`;
  $('#buysheet').hidden=false}
 function openBuySet(b){if(!isAdm()||!b||!b.shared)return;$('#byT').textContent='Shop link';
@@ -1426,11 +1434,17 @@ function openBuySet(b){if(!isAdm()||!b||!b.shared)return;$('#byT').textContent='
  <p class="mixhint">1. On <b>payhip.com</b>, make a product for this beat and upload the <b>clean</b> file (add MP3 / WAV / exclusive options and prices there).<br>2. Copy the product link and paste it below. Visitors then get a <b>Buy</b> button. Family on the admin link never see it — they use beats free and clean.</p>
  <label class="mixr"><span>Product link</span><input class="search" id="byUrl" type="url" inputmode="url" placeholder="https://payhip.com/b/…" value="${esc(b.buyUrl||'')}"></label>
  <label class="mixr"><span>Price shown on the button (optional)</span><input class="search" id="byPrice" maxlength="12" placeholder="e.g. £10" value="${esc(b.buyPrice||'')}"></label>
+ <label class="hpchk byall"><input type="checkbox" id="byAll"${allBeatsLink()&&allBeatsLink().url===b.buyUrl?' checked':''}> <span><b>Use for all beats</b> — every beat without its own link gets this Buy button, new uploads too</span></label>
+ <p class="mixhint">Tip: with “Use for all beats”, paste your <b>store link</b> (payhip.com/YourStoreName — on your Payhip dashboard, scroll down, it’s on the right). Buyers then pick the beat in your store.</p>
  <div class="acts"><button class="btn pri" id="bySave">Save</button>${b.buyUrl?'<button class="btn" id="byDel">Remove link</button>':''}</div><div class="status" id="byStat"></div>`;
  const save=async(url,price)=>{const st=$('#byStat');url=String(url||'').trim().replace(/[.,;:!?)\]'"]+$/,'');price=String(price||'').trim();if(/^\d+(\.\d{1,2})?$/.test(price))price='£'+price;if(url&&!safeBuyUrl(url)){st.textContent='The link must start with https://';return}
-  st.textContent='Saving…';try{const r=await rpc('admin_set_buy',{k:ADMIN.key,beat_id:b.rid,p_url:url?safeBuyUrl(url):'',p_price:price||''});
+  const all=!!($('#byAll')&&$('#byAll').checked),prevAll=allBeatsLink();st.textContent='Saving…';try{const r=await rpc('admin_set_buy',{k:ADMIN.key,beat_id:b.rid,p_url:url?safeBuyUrl(url):'',p_price:price||''});
    if(r.status===404){st.textContent='Run the shop setup SQL in Supabase first (see instructions).';return}if(!r.ok)throw r.status;
-   b.buyUrl=url?safeBuyUrl(url):'';b.buyPrice=url?String(price||'').trim().slice(0,12):'';closeBuy();renderList();toast(url?'Shop link saved ✓ Visitors now see a Buy button.':'Shop link removed.')}
+   b.buyUrl=url?safeBuyUrl(url):'';b.buyPrice=url?String(price||'').trim().slice(0,12):'';
+   if(all&&b.buyUrl){const targets=UP.filter(x=>x.shared&&x!==b&&(!x.buyUrl||(prevAll&&x.buyUrl===prevAll.url)));let done=0;
+    for(const x of targets){st.textContent=`Adding to all beats… ${done+1}/${targets.length}`;try{const r2=await rpc('admin_set_buy',{k:ADMIN.key,beat_id:x.rid,p_url:b.buyUrl,p_price:b.buyPrice});if(r2.ok){x.buyUrl=b.buyUrl;x.buyPrice=b.buyPrice;done++}}catch(e){}}
+    closeBuy();renderList();toast(`Buy button added to ${done+1} beat${done?'s':''} ✓ New uploads get it too.`);return}
+   closeBuy();renderList();toast(url?'Shop link saved ✓ Visitors now see a Buy button.':'Shop link removed.')}
   catch(e){st.textContent='Couldn’t save — check your connection and try again.'}};
  $('#bySave').onclick=()=>save($('#byUrl').value.trim(),$('#byPrice').value.trim());const del=$('#byDel');if(del)del.onclick=()=>save('','');
  $('#buysheet').hidden=false}
@@ -1518,7 +1532,7 @@ async function sbSave(f,meta,buf,g){const ext=((f.name.split('.').pop()||'mp3').
  if(!r.ok)throw new Error(r.status===413?f.name+' is over the 20 MB limit. Export it as an MP3 and try again.':'Upload of '+f.name+' failed (error '+r.status+'). Please try again.');
  r=await rpc('admin_add_beat',{k:ADMIN.key,p_title:meta.title,p_genre:g,p_bpm:meta.bpm||null,p_key:meta.key||null,p_duration:meta.dur,p_path:path,p_owner:(SB.hash=SB.hash||await SB.hashP)});
  if(!r.ok)throw new Error('Couldn’t add '+f.name+' to the list (error '+r.status+').');
- let rows=await r.json().catch(()=>null);rows=Array.isArray(rows)?rows:(rows?[rows]:[]);const b=sbBeat(rows[0]||{id:Date.now(),title:meta.title,genre:g,bpm:meta.bpm,musical_key:meta.key,duration:meta.dur,path,owner_hash:SB.hash});b.buf=buf;if(!UP.includes(b))UP.push(b);return''}
+ let rows=await r.json().catch(()=>null);rows=Array.isArray(rows)?rows:(rows?[rows]:[]);const b=sbBeat(rows[0]||{id:Date.now(),title:meta.title,genre:g,bpm:meta.bpm,musical_key:meta.key,duration:meta.dur,path,owner_hash:SB.hash});b.buf=buf;if(!UP.includes(b))UP.push(b);await applyAllLink(b);return''}
 /* ---------- admin link: ?admin=KEY (checked by Supabase) ---------- */
 async function initAdmin(){if(!SB.on)return;let k=null;
  try{const u=new URL(location.href),q=u.searchParams.get('admin');if(q!==null){if(q==='off'){localStorage.removeItem('br-admin')}else localStorage.setItem('br-admin',q);u.searchParams.delete('admin');history.replaceState(null,'',u.pathname+u.search+u.hash)}k=localStorage.getItem('br-admin')}catch(e){}

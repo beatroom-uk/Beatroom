@@ -24,7 +24,7 @@ def rows():
      {"id": 2, "title": "Not For Sale", "genre": "drill", "bpm": 140, "musical_key": None, "duration": 20, "path": "drill/2.wav", "owner_hash": None, "buy_url": None, "buy_price": None},
      {"id": 3, "title": "Evil Link", "genre": "drill", "bpm": 140, "musical_key": None, "duration": 20, "path": "drill/3.wav", "owner_hash": None, "buy_url": "javascript:alert(1)", "buy_price": "£1"},
      {"id": 4, "title": "Plain Http", "genre": "drill", "bpm": 140, "musical_key": None, "duration": 20, "path": "drill/4.wav", "owner_hash": None, "buy_url": "http://example.com/x", "buy_price": ""}]
-STATE = {'calls': [], 'sql': True}
+STATE = {'calls': [], 'sql': True, 'store': False}
 def serve():
     h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT); h.log_message = lambda *a: None
     s = http.server.ThreadingHTTPServer(('127.0.0.1', PORT), h); threading.Thread(target=s.serve_forever, daemon=True).start(); return s
@@ -39,7 +39,11 @@ async def handle(route, req):
             return await (J(None, 204) if ok else J({'message': 'not admin'}, 400))
         return await J([])
     if '/storage/v1/object/public/beats/' in u: return await route.fulfill(status=200, body=BEAT, headers=H)
-    if '/rest/v1/beats' in u: return await J(rows())
+    if '/rest/v1/beats' in u:
+        rs = rows()
+        if STATE['store']:
+            for x in rs[1:]: x['buy_url'] = 'https://payhip.com/Beatroom'; x['buy_price'] = '£10'
+        return await J(rs)
     return await J([])
 async def page(pw, admin=False):
     b = await pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--autoplay-policy=no-user-gesture-required'])
@@ -82,10 +86,27 @@ async def main():
         res.append(('Card shows Shop ✓ after saving', 'Shop ✓' in (await card(pg, 'Not For Sale').locator('[data-act="buyset"]').text_content() or ''), ''))
         await card(pg, 'Not For Sale').locator('[data-act="buyset"]').click(); await pg.wait_for_timeout(300); await pg.click('#byDel'); await pg.wait_for_timeout(800)
         c = STATE['calls'][-1]; res.append(('Remove link sends empty link', c.get('p_url') == '' and c.get('beat_id') == 2, ''))
+        # "Use for all beats": store link on one beat fills every beat without its own link
+        n0 = len(STATE['calls'])
+        await card(pg, 'Not For Sale').locator('[data-act="buyset"]').click(); await pg.wait_for_timeout(300)
+        await pg.fill('#byUrl', 'https://payhip.com/Beatroom'); await pg.fill('#byPrice', '£10'); await pg.check('#byAll'); await pg.click('#bySave'); await pg.wait_for_timeout(1500)
+        ids = sorted(c.get('beat_id') for c in STATE['calls'][n0:]); urls = {c.get('p_url') for c in STATE['calls'][n0:]}
+        res.append(('All beats: fills only beats without own link', ids == [2, 3, 4] and urls == {'https://payhip.com/Beatroom'}, str(ids)))
+        res.append(('All beats: product-link beat kept', 'Shop ✓' in (await card(pg, 'For Sale').locator('[data-act="buyset"]').text_content() or '') and all(c.get('beat_id') != 1 for c in STATE['calls'][n0:]), ''))
+        n1 = len(STATE['calls']); await pg.evaluate("BRSHOP.applyAllLink({rid:99,shared:true,buyUrl:''})"); await pg.wait_for_timeout(300)
+        c = STATE['calls'][-1] if len(STATE['calls']) > n1 else {}
+        res.append(('New upload inherits the all-beats link', c.get('beat_id') == 99 and c.get('p_url') == 'https://payhip.com/Beatroom' and c.get('p_price') == '£10', json.dumps({k: c.get(k) for k in ('beat_id', 'p_url')})))
         STATE['sql'] = False
         await card(pg, 'For Sale').locator('[data-act="buyset"]').click(); await pg.wait_for_timeout(300); await pg.click('#bySave'); await pg.wait_for_timeout(800)
         res.append(('Missing SQL → clear message', 'SQL' in await pg.text_content('#byStat'), await pg.text_content('#byStat')))
         await pg.screenshot(path='/tmp/shop-admin.png'); await b.close(); allerr += errs
+        STATE['store'] = True; STATE['sql'] = True
+        b, pg, errs = await page(pw)
+        res.append(('Visitor: store-link beats show Buy £10', (await card(pg, 'Not For Sale').locator('[data-act="buy"]').text_content() or '') == 'Buy £10', ''))
+        await card(pg, 'Not For Sale').locator('[data-act="buy"]').click(); await pg.wait_for_timeout(300)
+        body = await pg.text_content('#byBody'); go = await pg.text_content('#byGo')
+        res.append(('Store-link sheet tells buyer which beat to pick', 'Not For Sale' in body and 'Buy Now' in body and 'store' in go.lower(), go.strip()))
+        await b.close(); allerr += errs
     srv.shutdown()
     for n, ok, d in res: print(f"  {'PASS' if ok else 'FAIL'}  {n:42} {d}")
     if allerr: print('  page errors:', allerr)
