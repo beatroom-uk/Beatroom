@@ -586,6 +586,7 @@ html.is-admin .brand::after{content:"ADMIN";font:700 10px Inter,sans-serif;lette
 .rhyh{margin:8px 0 0;font-size:13px;color:var(--mut)}
 .featok{margin:10px 0 4px}.nofeat{font-size:11px;align-self:center}
 #shBar{margin:10px 0}
+.maint{background:#ffd64a;color:#0d0e12;padding:12px 16px;font:600 15px/1.4 Inter,sans-serif;text-align:center;border-bottom:3px solid #0d0e12}.maint b{font-weight:800}
 </style>
 </head>
 <body>
@@ -607,6 +608,7 @@ html.is-admin .brand::after{content:"ADMIN";font:700 10px Inter,sans-serif;lette
 <div class="ticker" aria-hidden="true"><div class="tk"><span>BEATROOM ✦ UK DRILL ✦ JAZZ ✦ ROCK ✦ R&amp;B ✦ AFROBEATS ✦ SING ON ANY BEAT ✦ UPLOAD YOUR OWN ✦ BEATROOM ✦ UK DRILL ✦ JAZZ ✦ ROCK ✦ R&amp;B ✦ AFROBEATS ✦ SING ON ANY BEAT ✦ UPLOAD YOUR OWN ✦ BEATROOM ✦ UK DRILL ✦ JAZZ ✦ ROCK ✦ R&amp;B ✦ AFROBEATS ✦ SING ON ANY BEAT ✦ UPLOAD YOUR OWN ✦ </span><span>BEATROOM ✦ UK DRILL ✦ JAZZ ✦ ROCK ✦ R&amp;B ✦ AFROBEATS ✦ SING ON ANY BEAT ✦ UPLOAD YOUR OWN ✦ BEATROOM ✦ UK DRILL ✦ JAZZ ✦ ROCK ✦ R&amp;B ✦ AFROBEATS ✦ SING ON ANY BEAT ✦ UPLOAD YOUR OWN ✦ BEATROOM ✦ UK DRILL ✦ JAZZ ✦ ROCK ✦ R&amp;B ✦ AFROBEATS ✦ SING ON ANY BEAT ✦ UPLOAD YOUR OWN ✦ </span></div></div>
 <main>
 <section class="view" id="v-home">
+ <div class="maint" id="maint" hidden></div>
  <div class="hm-hero"><div class="wrap hm-hgrid">
   <div>
    <span class="eyebrow" style="--c:var(--acc)">Free · No sign-up · Made in the UK</span>
@@ -1927,6 +1929,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tshare],[d
 window.BRSHARE={make:makeShareVideo,mime:shMime,_file:()=>SH.last,state:()=>({busy:SH.busy,last:SH.last&&{name:SH.last.name,size:SH.last.size,type:SH.last.type}})};
 window.BRNEW={isNew,moods:()=>MOODS,moodF:()=>moodF,featured:()=>FEAT.row,played:()=>[...PLAYED]};
 
+/* ---------- maintenance notice (UK time; Dec = GMT) ---------- */
+const MAINT={start:Date.parse('2026-12-16T00:00:00Z'),end:0};
+function renderMaint(now=Date.now()){const el=$('#maint');if(!el)return;const on=MAINT.start&&(!MAINT.end||now<MAINT.end);el.hidden=!on;if(!on)return;
+ const d=new Date(MAINT.start),today=new Date(now),sameDay=(a,b)=>a.toDateString()===b.toDateString(),tmr=new Date(now+864e5);
+ const when=now>=MAINT.start?null:(sameDay(d,tmr)&&d.getUTCHours()===0)?'tonight at 00:00':sameDay(d,today)?'today at '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/London'}):d.toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/London'});
+ el.innerHTML=when?`🔧 <b>Maintenance starts ${when}</b> (UK time). BeatRoom might not work properly for a while.`:'🔧 <b>Maintenance in progress.</b> Some things might not work properly. Back soon!'}
+renderMaint();setInterval(renderMaint,60000);window.BRMAINT={render:renderMaint};
 route();renderPicker();renderTakes();ui();loadLocal();Promise.resolve(initAdmin()).catch(()=>{}).finally(()=>{auInit();renderTakes()});loadShared();mkLoadShared();loadFeatured();setInterval(()=>{if(!document.hidden){loadShared();mkLoadShared()}},60000);requestAnimationFrame(frame);
 connectStore();
 if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{downloads=d;renderTakes()}).catch(()=>{});
