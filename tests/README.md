@@ -5,3 +5,6 @@ Each feature has its own test tool (agreed rule: research first, then build a te
 - `accounts/` – Continue with Google, saved songs, admin view of all songs
 - `shop/` – Buy buttons, shop links ("Use for all beats" store link), family free + clean
 Run any with `python3 tests/<name>/run.py`. Needs playwright + Chrome.
+
+## new-features
+`python3 tests/new-features/run.py` — NEW badges, play counter (once per visit), Most played sort, moods, rhyme helper (Datamuse faked), Share my song video (real recording, checked with ffprobe: video + sound, 720×1280, right length, progress bar colour), Song of the week (opt-in only, first name only), licence link + page, Google tags. 33 checks.
