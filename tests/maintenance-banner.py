@@ -16,7 +16,7 @@ async def main():
                 await pg.evaluate(f"BRMAINT.render(Date.parse('{t}'))")
                 scr=await pg.is_visible('#maintScreen');ban=await pg.is_visible('#maint');tx=(await pg.text_content('#maint')) if ban else ''
                 if who=='admin' and want_screen: good=(not scr) and 'Maintenance mode is ON' in tx
-                elif want_screen: good=scr and 'Back at 4am' in (await pg.text_content('#maintScreen'))
+                elif want_screen: good=scr and 'Back at 4am local time' in (await pg.text_content('#maintScreen'))
                 elif want_banner: good=(not scr) and ban and want_banner in tx
                 else: good=(not scr) and (not ban)
                 ok.append(good);print('PASS' if good else 'FAIL',who,label,'| screen',scr,'| banner:',tx[:70])
