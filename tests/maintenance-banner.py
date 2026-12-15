@@ -1,19 +1,27 @@
-import asyncio,functools,http.server,threading
+"""Maintenance test: notice before 00:00, full closed screen 00:00-04:00 for visitors, admin link still works, gone after 4am."""
+import asyncio,functools,http.server,threading,sys
 from playwright.async_api import async_playwright
 def serve():
-    h=functools.partial(http.server.SimpleHTTPRequestHandler,directory='/home/claude/beatroom');h.log_message=lambda *a:None
+    h=functools.partial(http.server.SimpleHTTPRequestHandler,directory=__import__('os').path.abspath(__import__('os').path.join(__import__('os').path.dirname(__file__),'..')));h.log_message=lambda *a:None
     s=http.server.ThreadingHTTPServer(('127.0.0.1',8813),h);threading.Thread(target=s.serve_forever,daemon=True).start()
 async def main():
-    serve()
+    serve();ok=[]
     async with async_playwright() as pw:
-        b=await pw.chromium.launch(executable_path='/usr/bin/google-chrome');pg=await b.new_page(viewport={'width':390,'height':844});errs=[]
-        pg.on('pageerror',lambda e:errs.append(str(e)))
-        await pg.route('https://motyclrfubkxfhetvvdk.supabase.co/**',lambda r:r.fulfill(status=200,body='[]',headers={'access-control-allow-origin':'*'}))
-        await pg.goto('http://127.0.0.1:8813/index.html#home');await pg.wait_for_timeout(800)
-        ok=[]
-        for label,t,want in [('afternoon before','2026-12-15T13:40:00Z','tonight at 00:00'),('just after midnight','2026-12-16T00:05:00Z','in progress')]:
-            await pg.evaluate(f"BRMAINT.render(Date.parse('{t}'))");tx=await pg.text_content('#maint');vis=await pg.is_visible('#maint')
-            ok.append(vis and want in tx);print('PASS' if ok[-1] else 'FAIL',label,'|',tx)
-        await pg.evaluate("BRMAINT.render(Date.parse('2026-12-15T13:40:00Z'))");await pg.screenshot(path='/tmp/maint.png',clip={'x':0,'y':0,'width':390,'height':400})
-        print('errs',errs);print('OVERALL','PASS' if all(ok) and not errs else 'FAIL');await b.close()
+        b=await pw.chromium.launch(executable_path='/usr/bin/google-chrome');errs=[]
+        for who,url in [('visitor','http://127.0.0.1:8813/index.html#home'),('admin','http://127.0.0.1:8813/index.html?admin=x#home')]:
+            pg=await b.new_page(viewport={'width':390,'height':844});pg.on('pageerror',lambda e:errs.append(str(e)))
+            await pg.route('https://motyclrfubkxfhetvvdk.supabase.co/**',lambda r:r.fulfill(status=200,body='true' if 'rpc/br_is_admin' in r.request.url else '[]',content_type='application/json',headers={'access-control-allow-origin':'*'}))
+            await pg.goto(url);await pg.wait_for_timeout(800)
+            for label,t,want_banner,want_screen in [('13:40 day before','2026-12-15T13:40:00Z','tonight from 00:00 to 4am',False),('00:05','2026-12-16T00:05:00Z',None,True),('03:59','2026-12-16T03:59:00Z',None,True),('04:00','2026-12-16T04:00:00Z','',False)]:
+                await pg.evaluate(f"BRMAINT.render(Date.parse('{t}'))")
+                scr=await pg.is_visible('#maintScreen');ban=await pg.is_visible('#maint');tx=(await pg.text_content('#maint')) if ban else ''
+                if who=='admin' and want_screen: good=(not scr) and 'Maintenance mode is ON' in tx
+                elif want_screen: good=scr and 'Back at 4am' in (await pg.text_content('#maintScreen'))
+                elif want_banner: good=(not scr) and ban and want_banner in tx
+                else: good=(not scr) and (not ban)
+                ok.append(good);print('PASS' if good else 'FAIL',who,label,'| screen',scr,'| banner:',tx[:70])
+                if who=='visitor' and label=='00:05': await pg.screenshot(path='/tmp/maint_screen.png')
+                if who=='visitor' and label.startswith('13:40'): await pg.screenshot(path='/tmp/maint.png',clip={'x':0,'y':0,'width':390,'height':300})
+            await pg.close()
+        print('errs',errs);r=all(ok) and not errs;print('OVERALL','PASS' if r else 'FAIL');await b.close();sys.exit(0 if r else 1)
 asyncio.run(main())

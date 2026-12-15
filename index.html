@@ -587,6 +587,7 @@ html.is-admin .brand::after{content:"ADMIN";font:700 10px Inter,sans-serif;lette
 .featok{margin:10px 0 4px}.nofeat{font-size:11px;align-self:center}
 #shBar{margin:10px 0}
 .maint{background:#ffd64a;color:#0d0e12;padding:12px 16px;font:600 15px/1.4 Inter,sans-serif;text-align:center;border-bottom:3px solid #0d0e12}.maint b{font-weight:800}
+.maintsc{position:fixed;inset:0;z-index:9999;background:#0b0b0f;display:grid;place-items:center;padding:24px;text-align:center;color:#fff}.maintsc[hidden]{display:none}.maint-on body{overflow:hidden}.mt-in{max-width:420px}.mt-logo{display:inline-flex;align-items:center;justify-content:center;width:96px;height:96px;border:3px solid #fff;background:#000;font:54px Anton,sans-serif;margin-bottom:22px}.mt-logo b{color:#ff3b2f;font-weight:400;display:inline}.maintsc h1{font:46px/1 Anton,sans-serif;text-transform:uppercase;margin:0 0 12px}.maintsc p{color:#c9c9d2;font:16px/1.5 Inter,sans-serif;margin:6px 0}.mt-back{font-size:20px!important;color:#ffd64a!important;margin:16px 0!important}.mt-small{font-size:13px!important;color:#8a8a96!important}
 </style>
 </head>
 <body>
@@ -818,6 +819,7 @@ html.is-admin .brand::after{content:"ADMIN";font:700 10px Inter,sans-serif;lette
  <input class="search" id="sq" type="search" placeholder="Search all beats" aria-label="Search beats">
  <div class="picker" id="picker"></div>
 </div></div>
+<div class="maintsc" id="maintScreen" hidden role="alertdialog" aria-labelledby="mtT"><div class="mt-in"><div class="mt-logo">B<b>R</b></div><h1 id="mtT">Under maintenance</h1><p>BeatRoom is getting some upgrades.</p><p class="mt-back">Back at <b>4am</b> (UK time)</p><p class="mt-small">Your saved songs are safe. Follow <b>@beatroomuk</b> on TikTok for updates.</p></div></div>
 <div class="toast" id="ustat" role="status" aria-live="polite" hidden></div>
 
 <div class="player"><div class="wrap pl">
@@ -1929,13 +1931,19 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tshare],[d
 window.BRSHARE={make:makeShareVideo,mime:shMime,_file:()=>SH.last,state:()=>({busy:SH.busy,last:SH.last&&{name:SH.last.name,size:SH.last.size,type:SH.last.type}})};
 window.BRNEW={isNew,moods:()=>MOODS,moodF:()=>moodF,featured:()=>FEAT.row,played:()=>[...PLAYED]};
 
-/* ---------- maintenance notice (UK time; Dec = GMT) ---------- */
-const MAINT={start:Date.parse('2026-12-16T00:00:00Z'),end:0};
-function renderMaint(now=Date.now()){const el=$('#maint');if(!el)return;const on=MAINT.start&&(!MAINT.end||now<MAINT.end);el.hidden=!on;if(!on)return;
- const d=new Date(MAINT.start),today=new Date(now),sameDay=(a,b)=>a.toDateString()===b.toDateString(),tmr=new Date(now+864e5);
- const when=now>=MAINT.start?null:(sameDay(d,tmr)&&d.getUTCHours()===0)?'tonight at 00:00':sameDay(d,today)?'today at '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/London'}):d.toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/London'});
- el.innerHTML=when?`🔧 <b>Maintenance starts ${when}</b> (UK time). BeatRoom might not work properly for a while.`:'🔧 <b>Maintenance in progress.</b> Some things might not work properly. Back soon!'}
-renderMaint();setInterval(renderMaint,60000);window.BRMAINT={render:renderMaint};
+/* ---------- maintenance: notice before, full "under maintenance" screen during (UK time; Dec = GMT). Admin link still works. ---------- */
+const MAINT={start:Date.parse('2026-12-16T00:00:00Z'),end:Date.parse('2026-12-16T04:00:00Z')};
+const maintAdmin=()=>{try{if(isAdm())return true}catch(e){}try{return /[?&]admin=(?!off)/.test(location.search)||!!localStorage.getItem('br-admin')}catch(e){return false}};
+const ukTime=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Europe/London'}).replace(':00','').replace(' ','');
+function renderMaint(now=Date.now()){const el=$('#maint'),sc=$('#maintScreen');if(!el||!sc)return;
+ const before=now<MAINT.start,during=now>=MAINT.start&&now<MAINT.end,adm=maintAdmin();
+ sc.hidden=!(during&&!adm);document.documentElement.classList.toggle('maint-on',during&&!adm);
+ if(during&&!adm){try{if(P.playing)pause()}catch(e){}}
+ const tmr=new Date(now+864e5),d=new Date(MAINT.start),tonight=d.toDateString()===tmr.toDateString()&&d.getUTCHours()===0;
+ el.hidden=!(before||(during&&adm));if(el.hidden)return;
+ el.innerHTML=before?`🔧 <b>Maintenance ${tonight?'tonight':'on '+d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'Europe/London'})} from 00:00 to ${ukTime(MAINT.end)}</b> (UK time). BeatRoom will be closed during that time.`
+  :`🔧 <b>Maintenance mode is ON</b> until ${ukTime(MAINT.end)}. Visitors see the maintenance screen. You can still use BeatRoom on your admin link.`}
+renderMaint();setInterval(renderMaint,30000);window.BRMAINT={render:renderMaint};
 route();renderPicker();renderTakes();ui();loadLocal();Promise.resolve(initAdmin()).catch(()=>{}).finally(()=>{auInit();renderTakes()});loadShared();mkLoadShared();loadFeatured();setInterval(()=>{if(!document.hidden){loadShared();mkLoadShared()}},60000);requestAnimationFrame(frame);
 connectStore();
 if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{downloads=d;renderTakes()}).catch(()=>{});
