@@ -1932,17 +1932,18 @@ window.BRSHARE={make:makeShareVideo,mime:shMime,_file:()=>SH.last,state:()=>({bu
 window.BRNEW={isNew,moods:()=>MOODS,moodF:()=>moodF,featured:()=>FEAT.row,played:()=>[...PLAYED]};
 
 /* ---------- maintenance: notice before, full "under maintenance" screen during (UK time; Dec = GMT). Admin link still works. ---------- */
-const MAINT={start:Date.parse('2026-12-16T00:00:00Z'),end:Date.parse('2026-12-16T04:00:00Z')};
+/* every night 00:00-04:00 UK time (handles summer time). Notice shows from 20:00 UK. */
+const MAINT={fromH:0,toH:4,noticeH:20};
+function ukHMS(now){const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'}).formatToParts(new Date(now)),g=t=>+(p.find(x=>x.type===t)||{value:0}).value;return [g('hour'),g('minute'),g('second')]}
 const maintAdmin=()=>{try{if(isAdm())return true}catch(e){}try{return /[?&]admin=(?!off)/.test(location.search)||!!localStorage.getItem('br-admin')}catch(e){return false}};
 const ukTime=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit',hour12:true}).replace(':00','').replace(/\s/g,'');
 function renderMaint(now=Date.now()){const el=$('#maint'),sc=$('#maintScreen');if(!el||!sc)return;
- const before=now<MAINT.start,during=now>=MAINT.start&&now<MAINT.end,adm=maintAdmin();
- sc.hidden=!(during&&!adm);{const mb=$('#mtBack');if(mb)mb.textContent=ukTime(MAINT.end)}document.documentElement.classList.toggle('maint-on',during&&!adm);
+ const [h,m,sec]=ukHMS(now),secs=h*3600+m*60+sec,during=h>=MAINT.fromH&&h<MAINT.toH,before=h>=MAINT.noticeH,endT=now+((during?MAINT.toH*3600:(24+MAINT.toH)*3600)-secs)*1000,startT=now+(24*3600-secs)*1000,adm=maintAdmin();
+ sc.hidden=!(during&&!adm);{const mb=$('#mtBack');if(mb)mb.textContent=ukTime(endT)}document.documentElement.classList.toggle('maint-on',during&&!adm);
  if(during&&!adm){try{if(P.playing)pause()}catch(e){}}
- const tmr=new Date(now+864e5),d=new Date(MAINT.start),tonight=d.toDateString()===tmr.toDateString()&&d.getUTCHours()===0;
- el.hidden=!(before||(during&&adm));if(el.hidden)return;
- el.innerHTML=before?`🔧 <b>Maintenance ${tonight?'tonight':'on '+d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'Europe/London'})} from ${new Date(MAINT.start).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})} to ${ukTime(MAINT.end)}</b> (local time). BeatRoom will be closed during that time.`
-  :`🔧 <b>Maintenance mode is ON</b> until ${ukTime(MAINT.end)}. Visitors see the maintenance screen. You can still use BeatRoom on your admin link.`}
+ el.hidden=!(before||(during&&adm));if(el.hidden)return;const loc=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+ el.innerHTML=before?`🔧 <b>Nightly maintenance from ${loc(startT)} to ${ukTime(endT)}</b> (local time). BeatRoom closes during that time.`
+  :`🔧 <b>Maintenance mode is ON</b> until ${ukTime(endT)}. Visitors see the maintenance screen. You can still use BeatRoom on your admin link.`}
 renderMaint();setInterval(renderMaint,30000);window.BRMAINT={render:renderMaint};
 route();renderPicker();renderTakes();ui();loadLocal();Promise.resolve(initAdmin()).catch(()=>{}).finally(()=>{auInit();renderTakes()});loadShared();mkLoadShared();loadFeatured();setInterval(()=>{if(!document.hidden){loadShared();mkLoadShared()}},60000);requestAnimationFrame(frame);
 connectStore();
