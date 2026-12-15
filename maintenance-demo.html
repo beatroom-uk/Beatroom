@@ -1978,6 +1978,6 @@ if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{down
 <script>(function(){var T={before:['2026-12-15T22:30:00Z',false],during:['2026-12-16T01:00:00Z',false],admin:['2026-12-16T01:00:00Z',true],after:['2026-12-16T04:00:00Z',false]};
 function go(k){window.DEMO_T=Date.parse(T[k][0]);window.DEMO_ADM=T[k][1];document.querySelectorAll('#demobar button').forEach(function(b){b.classList.toggle('on',b.dataset.demo===k)});if(window.BRMAINT)BRMAINT.render()}
 document.querySelectorAll('#demobar button').forEach(function(b){b.onclick=function(){go(b.dataset.demo)}});
-window.addEventListener('load',function(){setTimeout(function(){go('before')},300)});go('before')})();</script>
+var v=(location.search.match(/[?&]view=(\w+)/)||[])[1];if(v&&T[v]){document.getElementById('demobar').style.display='none';document.body.style.paddingBottom='0'}var k=v&&T[v]?v:'before';window.addEventListener('load',function(){setTimeout(function(){go(k)},300)});go(k)})();</script>
 </body>
 </html>
