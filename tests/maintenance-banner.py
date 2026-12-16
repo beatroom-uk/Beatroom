@@ -36,6 +36,9 @@ async def main():
                     await pg.click('#mtClear'); g=await pg.locator('#mtSeq .st.on').count()==0; ok.append(g); print('PASS' if g else 'FAIL','beat maker: Clear empties the grid')
                     t1=await pg.text_content('#mtNew'); await pg.wait_for_timeout(4500); t2=await pg.text_content('#mtNew'); g=t1!=t2; ok.append(g); print('PASS' if g else 'FAIL','"New on BeatRoom" rotates',t1,'->',t2)
                     await pg.click('[data-mtpre=drill]'); await pg.wait_for_timeout(300)
+                    g=await pg.locator('#mtDisco .mt-beams i').count()==7 and await pg.is_visible('.mt-ball'); ok.append(g); print('PASS' if g else 'FAIL','disco: 7 light beams + mirror ball')
+                    await pg.click('#mtLights'); g=not await pg.is_visible('.mt-ball') and (await pg.text_content('#mtLights'))=='💡 Lights on'; ok.append(g); print('PASS' if g else 'FAIL','disco: Lights off button works')
+                    await pg.click('#mtLights'); g=await pg.is_visible('.mt-ball'); ok.append(g); print('PASS' if g else 'FAIL','disco: Lights back on')
                     await pg.screenshot(path='/tmp/maint_screen.png')
                 if who=='visitor' and label=='03:59':
                     await pg.wait_for_timeout(1300); cd=[await pg.text_content(x) for x in ('#mtH','#mtM')]; bar=await pg.evaluate("parseFloat(document.querySelector('#mtBar').style.width)")

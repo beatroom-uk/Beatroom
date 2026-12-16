@@ -591,7 +591,7 @@ html.is-admin .brand::after{content:"ADMIN";font:700 10px Inter,sans-serif;lette
 .maintsc{position:fixed;inset:0;z-index:9999;background:#09090d;display:flex;padding:88px 18px 90px;text-align:center;color:#fff;overflow:auto}.maintsc[hidden]{display:none}.maint-on body{overflow:hidden}
 .mt-glow{position:fixed;inset:-30%;background:radial-gradient(40% 35% at 50% 40%,rgba(255,59,47,.28),transparent 70%),radial-gradient(30% 30% at 20% 80%,rgba(80,90,255,.16),transparent 70%);animation:mtGlow 9s ease-in-out infinite alternate;pointer-events:none}
 @keyframes mtGlow{to{transform:translate(4%,-3%) scale(1.08)}}
-.mt-tape{position:fixed;top:14px;left:-10%;right:-10%;background:#ff3b2f;color:#0b0b0f;transform:rotate(-3deg);overflow:hidden;white-space:nowrap;font:24px/1 Anton,sans-serif;letter-spacing:.04em;padding:9px 0;box-shadow:0 6px 0 rgba(0,0,0,.35);z-index:2}
+.mt-tape{position:fixed;top:0;left:-10%;right:-10%;background:#ff3b2f;color:#0b0b0f;transform:rotate(-3deg);overflow:hidden;white-space:nowrap;font:24px/1 Anton,sans-serif;letter-spacing:.04em;padding:9px 0;box-shadow:0 6px 0 rgba(0,0,0,.35);z-index:2}
 .mt-tape-in{display:inline-block;animation:mtTape 18s linear infinite}@keyframes mtTape{to{transform:translateX(-50%)}}
 .mt-in{position:relative;z-index:1;max-width:480px;width:100%;margin:auto}
 .mt-vinyl{position:relative;width:150px;height:150px;margin:0 auto 16px}
@@ -664,6 +664,25 @@ html.is-admin .brand::after{content:"ADMIN";font:700 10px Inter,sans-serif;lette
 .mt-pads button{border-radius:10px}.mt-seq .st{border-radius:4px}
 .mt-new,.mt-tt,.mt-btn{border-radius:10px}
 @media (prefers-reduced-motion:reduce){.mt-glitch:before,.mt-glitch:after,.mt-plat .mt-rec,.mt-plat .mt-lab,.mt-led,.mt-dot,.mt-clock>i{animation:none}}
+.mt-acts{gap:8px;flex-wrap:wrap}
+.mt-disco{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.mt-disco.off{display:none}
+.mt-beams i{position:absolute;left:50%;top:-40px;width:150px;height:135vh;margin-left:-75px;transform-origin:50% 0;transform:rotate(var(--a));background:linear-gradient(to bottom,color-mix(in srgb,var(--c) 75%,transparent),transparent 85%);clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);mix-blend-mode:screen;opacity:.32;filter:blur(2px);animation:mtSwing var(--d) ease-in-out infinite alternate,mtFlick var(--f) steps(1) infinite}
+@keyframes mtSwing{from{transform:rotate(calc(var(--a) - 22deg))}to{transform:rotate(calc(var(--a) + 22deg))}}
+@keyframes mtFlick{0%{opacity:.34}18%{opacity:.08}24%{opacity:.4}47%{opacity:.16}52%{opacity:.38}76%{opacity:.05}82%{opacity:.36}}
+.mt-spots i{position:absolute;left:var(--x);top:var(--y);width:46vw;height:46vw;max-width:340px;max-height:340px;margin:-23vw 0 0 -23vw;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c) 70%,transparent),transparent 65%);mix-blend-mode:screen;opacity:.28;animation:mtRoam var(--d) ease-in-out infinite alternate,mtFlick var(--f) steps(1) infinite}
+@keyframes mtRoam{0%{transform:translate(0,0)}33%{transform:translate(22vw,-12vh)}66%{transform:translate(-18vw,8vh)}100%{transform:translate(10vw,-20vh)}}
+.mt-ball{position:absolute;left:50%;top:42px;width:64px;height:64px;margin-left:-32px;z-index:3}
+.mt-string{position:absolute;left:31px;top:-60px;width:2px;height:60px;background:#666}
+.mt-ball-in{width:100%;height:100%;border-radius:50%;background:repeating-conic-gradient(from 0deg,#e9e9f2 0 7deg,#8d8da0 7deg 14deg),#ccc;box-shadow:inset -10px -12px 22px rgba(0,0,0,.6),inset 8px 8px 16px rgba(255,255,255,.55),0 0 30px rgba(255,255,255,.45),0 0 60px rgba(255,47,214,.35);animation:mtSpin 4s linear infinite;-webkit-mask:radial-gradient(circle,#000 69%,transparent 70%);mask:radial-gradient(circle,#000 69%,transparent 70%)}
+.mt-ball:after{content:"";position:absolute;inset:-26px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.35),transparent 60%);animation:mtFlick 2.4s steps(1) infinite}
+.mt-disco.hit .mt-beams i{opacity:.55!important}.mt-disco.hit .mt-spots i{opacity:.45!important}
+.maintsc h1.mt-glitch{animation:mtNeon 6s infinite;text-shadow:0 0 12px rgba(255,255,255,.55),0 0 28px rgba(255,47,214,.55),0 0 46px rgba(255,59,47,.45)}
+@keyframes mtNeon{0%,19%,21%,23%,55%,57%,100%{opacity:1}20%,22%,56%{opacity:.25}}
+.mt-tape{animation:mtTapeGlow 3s infinite}@keyframes mtTapeGlow{0%,60%,64%,100%{filter:none}62%{filter:brightness(1.35)}}
+.mt-in{z-index:2}
+.maintsc{padding-top:120px!important}
+@media (prefers-reduced-motion:reduce){.mt-beams i,.mt-spots i,.mt-ball-in,.mt-ball:after,.maintsc h1.mt-glitch,.mt-tape{animation:none}}
 @media (prefers-reduced-motion:reduce){.mt-rec,.mt-tape-in,.mt-eq i,.mt-glow{animation:none}}
 @media (max-height:700px){.mt-vinyl{width:110px;height:110px}.mt-lab{inset:32px;font-size:26px}.maintsc h1{font-size:44px}}
 .maint .mtleft{display:inline-block;background:#0d0e12;color:#ffd64a;padding:1px 7px;margin:0 2px;font-variant-numeric:tabular-nums}.maint .mtwhen{display:block;font-weight:500;font-size:13px;margin-top:3px}
@@ -900,7 +919,7 @@ html.is-admin .brand::after{content:"ADMIN";font:700 10px Inter,sans-serif;lette
 </div></div>
 <div class="maintsc" id="maintScreen" hidden role="alertdialog" aria-labelledby="mtT"><div class="mt-glow"></div>
 <div class="mt-tape"><div class="mt-tape-in">DOWN FOR MAINTENANCE ✦ BACK AT <span class="mtBackT">4AM</span> ✦ NEW UPGRADES LOADING ✦ DOWN FOR MAINTENANCE ✦ BACK AT <span class="mtBackT">4AM</span> ✦ NEW UPGRADES LOADING ✦ </div></div>
-<canvas id="mtFx" aria-hidden="true"></canvas><div class="mt-grain" aria-hidden="true"></div>
+<canvas id="mtFx" aria-hidden="true"></canvas><div class="mt-disco" id="mtDisco" aria-hidden="true"><div class="mt-beams"><i style="--c:#ff2fd6;--a:-38deg;--d:5.2s;--f:2.3s"></i><i style="--c:#2fe9ff;--a:-18deg;--d:6.4s;--f:3.1s"></i><i style="--c:#ffe14a;--a:0deg;--d:4.6s;--f:2.7s"></i><i style="--c:#7b5cff;--a:20deg;--d:5.8s;--f:1.9s"></i><i style="--c:#3dff8a;--a:40deg;--d:6.9s;--f:3.6s"></i><i style="--c:#ff5a2f;--a:-55deg;--d:7.3s;--f:2.9s"></i><i style="--c:#2fe9ff;--a:58deg;--d:5.5s;--f:2.1s"></i></div><div class="mt-spots"><i style="--c:#ff2fd6;--x:15%;--y:70%;--d:9s;--f:2.6s"></i><i style="--c:#2fe9ff;--x:75%;--y:80%;--d:11s;--f:3.3s"></i><i style="--c:#ffe14a;--x:45%;--y:90%;--d:8s;--f:2.2s"></i><i style="--c:#3dff8a;--x:85%;--y:60%;--d:12s;--f:3.9s"></i><i style="--c:#7b5cff;--x:25%;--y:55%;--d:10s;--f:2.9s"></i></div><div class="mt-ball"><div class="mt-ball-in"></div><span class="mt-string"></span></div></div><div class="mt-grain" aria-hidden="true"></div>
 <div class="mt-in">
  <div class="mt-top">
   <div class="mt-deck" aria-hidden="true"><div class="mt-plat"><div class="mt-rec"></div><div class="mt-lab">B<b>R</b></div></div><div class="mt-arm"><i></i></div><div class="mt-led"></div></div>
@@ -918,7 +937,7 @@ html.is-admin .brand::after{content:"ADMIN";font:700 10px Inter,sans-serif;lette
   <div class="mt-pads"><button data-mtp="kick">KICK</button><button data-mtp="snare">SNARE</button><button data-mtp="hat">HI-HAT</button><button data-mtp="808">808</button></div>
  </div>
  <div class="mt-new"><p class="mt-new-t">New on BeatRoom</p><p class="mt-new-i" id="mtNew">📲 Share your song as a video</p></div>
- <div class="mt-acts"><button class="mt-btn" id="mtNotify">🔔 Tell me when it's back</button></div>
+ <div class="mt-acts"><button class="mt-btn" id="mtLights">💡 Lights off</button><button class="mt-btn" id="mtNotify">🔔 Tell me when it's back</button></div>
  <a class="mt-tt" href="https://www.tiktok.com/@beatroomuk" target="_blank" rel="noopener">Follow <b>@beatroomuk</b> on TikTok for updates</a>
 </div>
 <div class="mt-eq" aria-hidden="true" hidden><i style="--d:0.00s;--h:30%"></i><i style="--d:0.14s;--h:67%"></i><i style="--d:0.27s;--h:44%"></i><i style="--d:0.41s;--h:81%"></i><i style="--d:0.55s;--h:58%"></i><i style="--d:0.69s;--h:35%"></i><i style="--d:0.82s;--h:72%"></i><i style="--d:0.96s;--h:49%"></i><i style="--d:1.10s;--h:86%"></i><i style="--d:0.13s;--h:63%"></i><i style="--d:0.27s;--h:40%"></i><i style="--d:0.41s;--h:77%"></i><i style="--d:0.54s;--h:54%"></i><i style="--d:0.68s;--h:31%"></i><i style="--d:0.82s;--h:68%"></i><i style="--d:0.96s;--h:45%"></i><i style="--d:1.09s;--h:82%"></i><i style="--d:0.13s;--h:59%"></i><i style="--d:0.27s;--h:36%"></i><i style="--d:0.40s;--h:73%"></i><i style="--d:0.54s;--h:50%"></i><i style="--d:0.68s;--h:87%"></i><i style="--d:0.81s;--h:64%"></i><i style="--d:0.95s;--h:41%"></i><i style="--d:1.09s;--h:78%"></i><i style="--d:0.12s;--h:55%"></i><i style="--d:0.26s;--h:32%"></i><i style="--d:0.40s;--h:69%"></i></div></div>
@@ -2059,7 +2078,7 @@ const SEQPRE={drill:{bpm:140,kick:[0,10],snare:[8],hat:[0,2,4,6,8,10,12,13,14,15
 function seqLoad(k){const p=SEQPRE[k];SEQ.bpm=p.bpm;SEQ.grid={};SEQ.rows.forEach(([r])=>{SEQ.grid[r]=Array.from({length:16},(_,i)=>p[r].includes(i))});const bp=$('#mtBpm');if(bp)bp.textContent=SEQ.bpm+' BPM';seqDraw();document.querySelectorAll('[data-mtpre]').forEach(b=>b.classList.toggle('on',b.dataset.mtpre===k))}
 function seqDraw(){const el=$('#mtSeq');if(!el)return;if(!SEQ.grid)seqLoad('drill');el.innerHTML=SEQ.rows.map(([r,n,c])=>`<span class="lab">${n}</span>`+SEQ.grid[r].map((v,i)=>`<button class="st${v?' on':''}${i%4===0?'':' q'}" style="--rc:${c}" data-sr="${r}" data-si="${i}" aria-label="${n} step ${i+1}${v?' on':''}"></button>`).join('')).join('')}
 function seqMark(i){document.querySelectorAll('#mtSeq .st.now').forEach(x=>x.classList.remove('now'));document.querySelectorAll(`#mtSeq .st[data-si="${i}"]`).forEach(x=>x.classList.add('now'))}
-function seqPulse(){MTS.kick=1;const v=document.querySelector('.mt-deck');if(!v)return;v.classList.add('kick');setTimeout(()=>v.classList.remove('kick'),110)}
+function seqPulse(){MTS.kick=1;{const d=$('#mtDisco');if(d&&!MTS.hitT){d.classList.add('hit');MTS.hitT=setTimeout(()=>{d.classList.remove('hit');MTS.hitT=0},160)}}const v=document.querySelector('.mt-deck');if(!v)return;v.classList.add('kick');setTimeout(()=>v.classList.remove('kick'),110)}
 function seqSched(){const c=MTS.ac;if(!c||!SEQ.on)return;const dur=60/SEQ.bpm/4;while(SEQ.next<c.currentTime+.12){const i=SEQ.step,t=SEQ.next,delay=Math.max(0,(t-c.currentTime)*1000);
   SEQ.rows.forEach(([r])=>{if(SEQ.grid[r][i])mtSound(r,t)});setTimeout(()=>{seqMark(i);if(SEQ.grid.kick[i]||SEQ.grid['808'][i])seqPulse()},delay);SEQ.next+=dur;SEQ.step=(i+1)%16}}
 function seqToggle(force){const want=force===undefined?!SEQ.on:force;const b=$('#mtPlay');if(want){const c=MTS.ac||(MTS.ac=new (window.AudioContext||window.webkitAudioContext)());c.resume();SEQ.on=true;SEQ.step=0;SEQ.next=c.currentTime+.06;clearInterval(SEQ.timer);SEQ.timer=setInterval(seqSched,25);seqSched()}
@@ -2067,7 +2086,9 @@ function seqToggle(force){const want=force===undefined?!SEQ.on:force;const b=$('
 document.addEventListener('click',e=>{const st=e.target.closest('[data-sr]');if(st){const r=st.dataset.sr,i=+st.dataset.si;SEQ.grid[r][i]=!SEQ.grid[r][i];st.classList.toggle('on',SEQ.grid[r][i]);if(SEQ.grid[r][i])mtSound(r);try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}document.querySelectorAll('[data-mtpre]').forEach(b=>b.classList.remove('on'));return}
  const pr=e.target.closest('[data-mtpre]');if(pr){seqLoad(pr.dataset.mtpre);if(!SEQ.on)seqToggle(true);return}
  if(e.target.closest('#mtPlay')){seqToggle();return}if(e.target.closest('#mtClear')){seqLoad('clear');return}
- if(e.target.closest('#mtNotify'))mtNotify()});
+ if(e.target.closest('#mtNotify'))mtNotify();
+ if(e.target.closest('#mtLights')){const d=$('#mtDisco'),off=!d.classList.contains('off');d.classList.toggle('off',off);$('#mtLights').textContent=off?'💡 Lights on':'💡 Lights off';try{localStorage.setItem('br-disco',off?'0':'1')}catch(_){}}});
+try{if(localStorage.getItem('br-disco')==='0'){const d=document.getElementById('mtDisco'),b=document.getElementById('mtLights');if(d)d.classList.add('off');if(b)b.textContent='💡 Lights on'}}catch(e){}
 const MTNEW=['📲 Share your song as a video','🎯 Rhymes for your lyrics in the Studio','🎭 Filter beats by mood','★ Song of the week on the home page','🆕 New beats get a NEW badge','🔧 Fix my sound makes your voice clean'];let mtNi=0;
 setInterval(()=>{const el=$('#mtNew'),sc=$('#maintScreen');if(!el||!sc||sc.hidden)return;el.style.opacity=0;setTimeout(()=>{mtNi=(mtNi+1)%MTNEW.length;el.textContent=MTNEW[mtNi];el.style.opacity=1},350)},4000);
 const MTN={want:false};
