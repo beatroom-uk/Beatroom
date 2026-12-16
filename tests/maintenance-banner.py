@@ -13,14 +13,22 @@ async def main():
             await pg.route('https://motyclrfubkxfhetvvdk.supabase.co/**',lambda r:r.fulfill(status=200,body='true' if 'rpc/br_is_admin' in r.request.url else '[]',content_type='application/json',headers={'access-control-allow-origin':'*'}))
             await pg.goto(url);await pg.wait_for_timeout(800)
             for label,t,want_banner,want_screen in [('13:40 daytime (no notice)','2026-12-15T13:40:00Z','',False),('20:30 evening notice','2026-12-15T20:30:00Z','Nightly maintenance from 00:00 to 4am',False),('00:05','2026-12-16T00:05:00Z',None,True),('03:59','2026-12-16T03:59:00Z',None,True),('04:00','2026-12-16T04:00:00Z','',False),('next night 01:00','2026-12-17T01:00:00Z',None,True),('summer 00:30 BST','2027-07-01T23:30:00Z',None,True),('summer 04:30 BST','2027-07-02T03:30:00Z','',False)]:
-                await pg.evaluate(f"BRMAINT.render(Date.parse('{t}'))")
+                await pg.evaluate(f"window.DEMO_T=Date.parse('{t}');BRMAINT.render(window.DEMO_T)")
                 scr=await pg.is_visible('#maintScreen');ban=await pg.is_visible('#maint');tx=(await pg.text_content('#maint')) if ban else ''
                 if who=='admin' and want_screen: good=(not scr) and 'Maintenance mode is ON' in tx
                 elif want_screen: good=scr and 'Back at 4am local time' in (await pg.text_content('#maintScreen'))
                 elif want_banner: good=(not scr) and ban and want_banner in tx
                 else: good=(not scr) and (not ban)
                 ok.append(good);print('PASS' if good else 'FAIL',who,label,'| screen',scr,'| banner:',tx[:70])
-                if who=='visitor' and label=='00:05': await pg.screenshot(path='/tmp/maint_screen.png')
+                if who=='visitor' and label=='00:05':
+                    await pg.wait_for_timeout(1300)
+                    cd=[await pg.text_content(x) for x in ('#mtH','#mtM','#mtS')]; bar=await pg.evaluate("parseFloat(document.querySelector('#mtBar').style.width)")
+                    g=cd[0]=='3' and cd[1]=='54' and 0<bar<5; ok.append(g); print('PASS' if g else 'FAIL','countdown 00:05 -> 3:54:xx, bar just started',cd,bar)
+                    await pg.locator('[data-mtp=kick]').dispatch_event('pointerdown'); await pg.wait_for_timeout(100)
+                    await pg.screenshot(path='/tmp/maint_screen.png')
+                if who=='visitor' and label=='03:59':
+                    await pg.wait_for_timeout(1300); cd=[await pg.text_content(x) for x in ('#mtH','#mtM')]; bar=await pg.evaluate("parseFloat(document.querySelector('#mtBar').style.width)")
+                    g=cd==['0','00'] and bar>99; ok.append(g); print('PASS' if g else 'FAIL','countdown 03:59 -> 0:00:xx, bar nearly full',cd,bar)
                 if who=='visitor' and label.startswith('20:30'): await pg.screenshot(path='/tmp/maint.png',clip={'x':0,'y':0,'width':390,'height':300})
             await pg.close()
         print('errs',errs);r=all(ok) and not errs;print('OVERALL','PASS' if r else 'FAIL');await b.close();sys.exit(0 if r else 1)
