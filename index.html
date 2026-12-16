@@ -633,6 +633,7 @@ html.is-admin .brand::after{content:"ADMIN";font:700 10px Inter,sans-serif;lette
 @media (prefers-reduced-motion:reduce){.mt-rec,.mt-tape-in,.mt-eq i,.mt-glow{animation:none}}
 @media (max-height:700px){.mt-vinyl{width:110px;height:110px}.mt-lab{inset:32px;font-size:26px}.maintsc h1{font-size:44px}}
 .demob{position:absolute;left:8px;top:8px;background:#fff;color:#0d0e12;font:800 10px/1 Archivo,Inter,sans-serif;letter-spacing:.1em;padding:4px 6px;z-index:3}.demot{display:inline-block;vertical-align:middle;border:1px solid currentColor;font:700 10px/1 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:3px 5px;margin-left:4px;opacity:.85}.demonote{align-self:center;font-size:12px}
+.maint .mtleft{display:inline-block;background:#0d0e12;color:#ffd64a;padding:1px 7px;margin:0 2px;font-variant-numeric:tabular-nums}.maint .mtwhen{display:block;font-weight:500;font-size:13px;margin-top:3px}
 </style>
 </head>
 <body>
@@ -2005,11 +2006,12 @@ function ukHMS(now){const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Lo
 const maintAdmin=()=>{try{if(isAdm())return true}catch(e){}try{return /[?&]admin=(?!off)/.test(location.search)||!!localStorage.getItem('br-admin')}catch(e){return false}};
 const ukTime=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit',hour12:true}).replace(':00','').replace(/\s/g,'');
 function renderMaint(now=Date.now()){const el=$('#maint'),sc=$('#maintScreen');if(!el||!sc)return;
- const [h,m,sec]=ukHMS(now),secs=h*3600+m*60+sec,during=h>=MAINT.fromH&&h<MAINT.toH,before=h>=MAINT.noticeH,endT=now+((during?MAINT.toH*3600:(24+MAINT.toH)*3600)-secs)*1000,startT=now+(24*3600-secs)*1000,adm=maintAdmin();
+ const [h,m,sec]=ukHMS(now),secs=h*3600+m*60+sec,during=h>=MAINT.fromH&&h<MAINT.toH,before=!during,endT=now+((during?MAINT.toH*3600:(24+MAINT.toH)*3600)-secs)*1000,startT=now+(24*3600-secs)*1000,adm=maintAdmin();
  sc.hidden=!(during&&!adm);{const mb=$('#mtBack');if(mb)mb.textContent=ukTime(endT);document.querySelectorAll('.mtBackT').forEach(x=>x.textContent=ukTime(endT).toUpperCase());MTS.end=endT;MTS.start=endT-(MAINT.toH-MAINT.fromH)*3600e3;if(during&&!adm){setTimeout(mtTick,0);if(!SEQ.grid)seqLoad('drill')}}document.documentElement.classList.toggle('maint-on',during&&!adm);
  if(during&&!adm){try{if(P.playing)pause()}catch(e){}}
  el.hidden=!(before||(during&&adm));if(el.hidden)return;const loc=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
- el.innerHTML=before?`🔧 <b>Nightly maintenance from ${loc(startT)} to ${ukTime(endT)}</b> (local time). BeatRoom closes during that time.`
+ const lm=Math.max(1,Math.ceil((startT-now)/60000)),lh=Math.floor(lm/60),ltxt=lh?`${lh}h ${String(lm%60).padStart(2,'0')}m`:`${lm} min`;
+ el.innerHTML=before?`🔧 Maintenance starts in <b class="mtleft">${ltxt}</b> <span class="mtwhen">Every night ${loc(startT)}–${ukTime(endT)} (local time). BeatRoom closes during that time.</span>`
   :`🔧 <b>Maintenance mode is ON</b> until ${ukTime(endT)}. Visitors see the maintenance screen. You can still use BeatRoom on your admin link.`}
 /* maintenance screen: live countdown + beat pad */
 const MTS={t:0,end:0,start:0,ac:null};
@@ -2048,7 +2050,7 @@ function mtSound(k,at){try{const c=MTS.ac||(MTS.ac=new (window.AudioContext||win
   o.gain.setValueAtTime(k==='hat'?.5:.9,t);o.gain.exponentialRampToValueAtTime(.001,t+len);n.start(t);
   if(k==='snare'){const s=c.createOscillator(),g=c.createGain();s.frequency.value=190;g.gain.setValueAtTime(.6,t);g.gain.exponentialRampToValueAtTime(.001,t+.1);s.connect(g);g.connect(c.destination);s.start(t);s.stop(t+.12)}}}catch(e){}}
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-mtp]');if(!b)return;e.preventDefault();mtSound(b.dataset.mtp);b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),110)});
-renderMaint();setInterval(renderMaint,30000);window.BRMAINT={render:renderMaint};
+renderMaint();setInterval(renderMaint,20000);window.BRMAINT={render:renderMaint};
 window.BRDEMO={isDemo,tryStudio:t=>{const b=all().find(x=>x.title===t);select(b);return sel===b},tryMix:t=>{const b=all().find(x=>x.title===t);mxSetBeat(b);return MX.beat===b},playing:()=>P.playing&&P.b?P.b.title:''};
 route();renderPicker();renderTakes();ui();loadLocal();Promise.resolve(initAdmin()).catch(()=>{}).finally(()=>{auInit();renderTakes()});loadShared();mkLoadShared();loadFeatured();setInterval(()=>{if(!document.hidden){loadShared();mkLoadShared()}},60000);requestAnimationFrame(frame);
 connectStore();
