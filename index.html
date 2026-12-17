@@ -747,6 +747,38 @@ html.is-admin .brand::after{content:"ADMIN";font:700 10px Inter,sans-serif;lette
 .hx-cta h2{font:clamp(40px,10vw,64px)/.92 Anton,sans-serif;text-transform:uppercase;margin:0 0 12px}.hx-cta p{color:#c9c9d2;font:16px/1.5 Inter,sans-serif;max-width:460px;margin:0 auto 18px}.hx-cta .hx-ctas{justify-content:center}
 .hx-tt{display:inline-block;margin-top:16px;color:#d9d9e0;font:600 14px Inter,sans-serif;text-decoration:none}.hx-tt b{color:#ff3b2f}
 @media(prefers-reduced-motion:reduce){.hx-bg i,.hx-grad,.hx-card.playing .hx-rec,.hx-card.playing .hx-lab,.hx-card.playing .hx-wave i,.hx-pill i{animation:none}}
+/* ===== landing v3 ===== */
+@media(max-width:820px){.hx-chips{display:none}.hx-ctas{flex-wrap:nowrap}.hx-ctas .hx-btn{flex:1;padding:0 10px;font-size:15px;min-height:50px;white-space:nowrap}.hx-stats{margin-top:14px}.hx-stats b{font-size:26px}.hx-stats div{padding:8px 10px}.hx-pill{font-size:11px;padding:6px 10px}}
+@media(max-width:380px){.hx-ctas .hx-btn{font-size:14px}}
+.hm-genres.one{grid-template-columns:1fr!important}.hm-genres.one .hm-g{display:grid;grid-template-columns:42% 1fr;align-items:stretch}.hm-genres.one .hm-gimg{height:auto!important;min-height:150px;aspect-ratio:auto!important}
+
+#v-home .maint{padding:8px 12px;font-size:13px;line-height:1.3}#v-home .maint .mtwhen{display:none}#v-home .maint .mtleft{padding:0 6px}
+.hx{padding:22px 0 34px}
+@media(max-width:820px){.hx-h1{margin:12px 0 10px}.hx-lead{font-size:15.5px;margin-bottom:16px}.hx-chips{margin-top:14px}.hx-grid{gap:20px}
+ .hx-card{padding:16px}.hx-disc{width:120px;height:120px;margin-bottom:10px}.hx-lab{inset:40px;font-size:20px}.hx-title{font-size:30px}.hx-wave{height:34px;margin:10px 0}}
+.hx-cyc{display:inline-block;position:relative}
+.hx-cyc .hx-grad{display:inline-block;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .35s,filter .35s}
+.hx-cyc .hx-grad.out{transform:translateY(40%) rotateX(60deg);opacity:0;filter:blur(6px)}
+.hx-stats{display:flex;gap:0;margin-top:18px;border:1px solid rgba(255,255,255,.1);border-radius:16px;overflow:hidden;background:rgba(0,0,0,.25);max-width:460px}
+.hx-stats div{flex:1;padding:10px 12px;border-right:1px solid rgba(255,255,255,.08)}.hx-stats div:last-child{border-right:0}
+.hx-stats b{display:block;font:30px/1 Anton,sans-serif;font-variant-numeric:tabular-nums}.hx-stats span{display:block;margin-top:4px;color:#9a9aa6;font:700 10px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.hx-trend{margin-top:6px}
+.hx-rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.hx-rail::-webkit-scrollbar{display:none}
+.hx-tc{flex:0 0 200px;scroll-snap-align:start;position:relative;border-radius:18px;padding:14px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 26%,#15131c),#100e16 70%);border:1px solid rgba(255,255,255,.1);overflow:hidden}
+.hx-tc .rank{position:absolute;right:10px;top:4px;font:64px/1 Anton,sans-serif;color:rgba(255,255,255,.07)}
+.hx-tc .art{position:relative;width:76px;height:76px;border-radius:50%;margin-bottom:12px;background:repeating-radial-gradient(circle,#141418 0 2px,#202028 2px 4px);box-shadow:0 0 0 3px #24242c,0 10px 24px rgba(0,0,0,.5)}
+.hx-tc .art:after{content:"";position:absolute;inset:26px;border-radius:50%;background:var(--c)}
+.hx-tc.playing .art{animation:mtSpin 1.8s linear infinite}
+.hx-tc b{display:block;font:22px/1.05 Anton,sans-serif;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hx-tc .meta{display:block;margin:4px 0 10px;color:#a9a9b4;font:600 12px Inter,sans-serif}
+.hx-tc .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;min-height:20px}.hx-tc .tags i{font:800 9px Inter,sans-serif;letter-spacing:.1em;padding:3px 6px;border-radius:6px;background:rgba(255,255,255,.08);font-style:normal;text-transform:uppercase}.hx-tc .tags i.n{background:#ffd64a;color:#000}
+.hx-tc .row2{display:flex;gap:6px;align-items:center}
+.hx-tc .pp{width:42px;height:42px;border-radius:50%;border:0;background:#fff;color:#000;font:15px Inter,sans-serif;flex:none}
+.hx-tc .sg{flex:1;min-height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;font:700 13px Inter,sans-serif}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
+.hx-feats.rv .hx-f{opacity:0;transform:translateY(24px);transition:opacity .6s,transform .6s cubic-bezier(.2,.8,.2,1)}.hx-feats.rv.in .hx-f{opacity:1;transform:none}
+.hx-feats.rv.in .hx-f:nth-child(2){transition-delay:.08s}.hx-feats.rv.in .hx-f:nth-child(3){transition-delay:.16s}.hx-feats.rv.in .hx-f:nth-child(4){transition-delay:.24s}.hx-feats.rv.in .hx-f:nth-child(5){transition-delay:.32s}.hx-feats.rv.in .hx-f:nth-child(6){transition-delay:.4s}
+@media(prefers-reduced-motion:reduce){.rv,.hx-feats.rv .hx-f{opacity:1!important;transform:none!important;transition:none}.hx-cyc .hx-grad{transition:none}.hx-tc.playing .art{animation:none}}
 </style>
 </head>
 <body>
@@ -774,10 +806,11 @@ html.is-admin .brand::after{content:"ADMIN";font:700 10px Inter,sans-serif;lette
   <div class="wrap hx-grid">
    <div class="hx-copy">
     <span class="hx-pill"><i></i> Free · No sign-up · Made in the UK</span>
-    <h1 class="hx-h1">Free beats.<br><span class="hx-grad">Your voice.</span></h1>
+    <h1 class="hx-h1">Free beats.<br><span class="hx-cyc" aria-live="off"><span class="hx-grad" id="hxWord">Your voice.</span></span></h1>
     <p class="hx-lead">UK drill, R&amp;B and Afro beats you can sing on. Record on your phone, add autotune, fix your sound and share it. All free.</p>
-    <div class="hx-ctas"><a class="hx-btn pri" href="#studio">🎙 Start singing, free</a><button type="button" class="hx-btn" id="hxPlay2">▶ Hear a beat</button></div>
+    <div class="hx-ctas"><a class="hx-btn pri" href="#studio">🎙 Start singing</a><button type="button" class="hx-btn" id="hxPlay2">▶ Hear a beat</button></div>
     <div class="hx-chips"><span>🎚 Autotune</span><span>✨ Fix my sound</span><span>📲 Share video</span><span>🎯 Rhymes</span></div>
+    <div class="hx-stats" id="hxStats" hidden></div>
    </div>
    <div class="hx-card" id="hxCard">
     <div class="hx-cardtop"><span class="hx-live"><i></i> <span id="hxLbl">Featured beat</span></span><span class="hx-bpm" id="hxBpm"></span></div>
@@ -791,13 +824,14 @@ html.is-admin .brand::after{content:"ADMIN";font:700 10px Inter,sans-serif;lette
   <span id="hmBeats" hidden>0</span>
  </div>
  <div class="wrap">
+  <div class="hx-trend" id="hxTrend" hidden><div class="hm-sec rv"><span class="eyebrow" style="--c:var(--acc)">Hot right now</span><h2 class="hm-h2">Trending beats</h2></div><div class="hx-rail" id="hxRail"></div></div>
   <div id="hmSotw" hidden></div>
   <div id="hmNew" hidden></div>
-  <div class="hm-sec"><span class="eyebrow" style="--c:var(--acc)">Collections</span><h2 class="hm-h2">Pick your sound</h2></div>
+  <div class="hm-sec rv"><span class="eyebrow" style="--c:var(--acc)">Collections</span><h2 class="hm-h2">Pick your sound</h2></div>
   <div class="hm-genres" id="hmGenres"></div>
   <div class="hx-soon" id="hxSoon"></div>
-  <div class="hm-sec"><span class="eyebrow" style="--c:var(--acc)">Your studio, in your pocket</span><h2 class="hm-h2">Everything you need</h2></div>
-  <div class="hx-feats">
+  <div class="hm-sec rv"><span class="eyebrow" style="--c:var(--acc)">Your studio, in your pocket</span><h2 class="hm-h2">Everything you need</h2></div>
+  <div class="hx-feats rv">
    <a class="hx-f" href="#studio" style="--c:#ff3b2f"><span class="hx-fi">🎙</span><h3>Record over beats</h3><p>Pick a beat, hear a count-in and sing. Headphones work best.</p><b>Open Studio →</b></a>
    <a class="hx-f" href="#mix" style="--c:#ffd64a"><span class="hx-fi">✨</span><h3>Fix my sound</h3><p>One tap makes your voice cleaner and clearer, or fine-tune it yourself.</p><b>Open Mix Room →</b></a>
    <a class="hx-f" href="#mix" style="--c:#ff2fd6"><span class="hx-fi">🎚</span><h3>Autotune &amp; effects</h3><p>Autotune, echo and reverb to make your vocals sound finished.</p><b>Open Mix Room →</b></a>
@@ -805,9 +839,9 @@ html.is-admin .brand::after{content:"ADMIN";font:700 10px Inter,sans-serif;lette
    <a class="hx-f" href="#studio" style="--c:#3dff8a"><span class="hx-fi">🎯</span><h3>Rhymes for your bars</h3><p>Stuck on a line? Get rhymes for your last word instantly.</p><b>Write lyrics →</b></a>
    <a class="hx-f" href="#maker" style="--c:#7b5cff"><span class="hx-fi">🥁</span><h3>Make your own beat</h3><p>Tap the drum pads, loop it and sing over your own beat.</p><b>Open Beat Maker →</b></a>
   </div>
-  <div class="hm-sec"><span class="eyebrow" style="--c:var(--acc)">How it works</span><h2 class="hm-h2">Three steps</h2></div>
-  <div class="hx-steps"><div><b>1</b><h3>Pick a beat</h3><p>Drill, R&amp;B, Afro and more.</p></div><div><b>2</b><h3>Hit record</h3><p>Sing over it on your phone.</p></div><div><b>3</b><h3>Share it</h3><p>Save it or post it as a video.</p></div></div>
-  <div class="hx-cta"><div class="hx-cta-in"><h2>Your next hit<br>starts here.</h2><p>Free beats, a studio on your phone, and no sign-up. Love a beat? Get it clean for £10.</p><div class="hx-ctas"><a class="hx-btn pri" href="#studio">🎙 Start singing</a><a class="hx-btn" href="#drill">▶ Browse beats</a></div><a class="hx-tt" href="https://www.tiktok.com/@beatroomuk" target="_blank" rel="noopener">Follow <b>@beatroomuk</b> on TikTok</a></div></div>
+  <div class="hm-sec rv"><span class="eyebrow" style="--c:var(--acc)">How it works</span><h2 class="hm-h2">Three steps</h2></div>
+  <div class="hx-steps rv"><div><b>1</b><h3>Pick a beat</h3><p>Drill, R&amp;B, Afro and more.</p></div><div><b>2</b><h3>Hit record</h3><p>Sing over it on your phone.</p></div><div><b>3</b><h3>Share it</h3><p>Save it or post it as a video.</p></div></div>
+  <div class="hx-cta rv"><div class="hx-cta-in"><h2>Your next hit<br>starts here.</h2><p>Free beats, a studio on your phone, and no sign-up. Love a beat? Get it clean for £10.</p><div class="hx-ctas"><a class="hx-btn pri" href="#studio">🎙 Start singing</a><a class="hx-btn" href="#drill">▶ Browse beats</a></div><a class="hx-tt" href="https://www.tiktok.com/@beatroomuk" target="_blank" rel="noopener">Follow <b>@beatroomuk</b> on TikTok</a></div></div>
   <footer class="hm-foot">© 2026 BeatRoom · beatroom-uk.github.io/Beatroom · <a href="licence.html">Beat licence</a> · <a href="privacy.html">Privacy</a></footer>
  </div>
 </section>
@@ -1258,7 +1292,7 @@ const rpc=(fn,body,tok)=>fetch(`${SB.url}/rest/v1/rpc/${fn}`,{method:'POST',head
 const sortL=L=>{if(!sortBy)return L;const s=[...L];if(sortBy==='title')s.sort((a,b)=>a.title.localeCompare(b.title));else if(sortBy==='plays')s.sort((a,b)=>(+b.plays||0)-(+a.plays||0));else{const d=sortBy==='-bpm'?-1:1;s.sort((a,b)=>((+a.bpm||0)-(+b.bpm||0))*d)}return s};
 const libOf=k=>UP.filter(b=>b.gk===k&&!b.mk);
 const range=k=>{const bp=libOf(k).map(b=>+b.bpm).filter(n=>n>0);return bp.length?Math.min(...bp)+'–'+Math.max(...bp):''};
-function renderHome(){const el=$('#hmGenres');if(!el)return;renderNewHome();try{renderHero()}catch(e){}$('#hmBeats').textContent=UP.filter(b=>!b.mk&&!b.local).length;
+function renderHome(){const el=$('#hmGenres');if(!el)return;renderNewHome();try{renderHero();renderStats();renderTrend()}catch(e){}$('#hmBeats').textContent=UP.filter(b=>!b.mk&&!b.local).length;
  el.innerHTML=ORDER.map(k=>{const n=libOf(k).length;return `<a class="hm-g" href="#${k}" style="--c:${GEN[k].col}"><div class="hm-gimg" data-g="${k}"></div><div class="hm-gb"><b>${esc(GEN[k].name)}</b><span>${(INSP[k]||[]).map(esc).join(' · ')}</span><em>${n} beat${n===1?'':'s'} →</em></div></a>`}).join('');try{renderSoon()}catch(e){}}
 function renderChans(){renderHome();const G=GEN[cat],U=UP.filter(b=>b.gk===cat).length;
  ORDER.forEach(k=>{const e=$('#n-'+k);if(e)e.textContent=libOf(k).length});
@@ -2208,15 +2242,37 @@ function renderHero(){const b=HX.b=hxPick(),card=$('#hxCard');if(!card)return;
  $('#hxLbl').textContent=isNew(b)?'New beat':'Featured beat';$('#hxTitle').textContent=b.title;
  $('#hxSub').textContent=[b.genre,b.mood].filter(Boolean).join(' · ');$('#hxBpm').textContent=b.bpm?b.bpm+' BPM':'';
  $('#hxBuy').hidden=!(b.buyUrl&&!isAdm());if(b.buyUrl)$('#hxBuy').textContent='Buy clean '+(b.buyPrice||'£10');hxUI()}
-function hxUI(){const card=$('#hxCard');if(!card)return;const on=!!(HX.b&&P.b===HX.b&&P.playing);card.classList.toggle('playing',on);$('#hxPlay').textContent=on?'❚❚':'▶';$('#hxPlay').setAttribute('aria-label',on?'Pause':'Play');const p2=$('#hxPlay2');if(p2)p2.textContent=on?'❚❚ Pause beat':'▶ Hear a beat'}
+function hxUI(){const card=$('#hxCard');if(!card)return;const on=!!(HX.b&&P.b===HX.b&&P.playing);card.classList.toggle('playing',on);$('#hxPlay').textContent=on?'❚❚':'▶';$('#hxPlay').setAttribute('aria-label',on?'Pause':'Play');const p2=$('#hxPlay2');if(p2)p2.textContent=on?'❚❚ Pause':'▶ Hear a beat'}
 function hxToggle(){if(!HX.b)renderHero();if(HX.b){toggle(HX.b);setTimeout(hxUI,60)}}
 document.addEventListener('click',e=>{if(e.target.closest('#hxPlay,#hxPlay2')){hxToggle();return}
  if(e.target.closest('#hxSing')){if(HX.b){select(HX.b);location.hash='studio'}else location.hash='studio';return}
  if(e.target.closest('#hxBuy')&&HX.b)openBuy(HX.b)});
 setInterval(hxUI,400);
 function renderSoon(){const el=$('#hxSoon');if(!el)return;const empty=ORDER.filter(k=>!libOf(k).length);
- document.querySelectorAll('#hmGenres .hm-g').forEach(a=>{const k=(a.getAttribute('href')||'').slice(1);a.hidden=empty.includes(k)&&empty.length<ORDER.length});
+ document.querySelectorAll('#hmGenres .hm-g').forEach(a=>{const k=(a.getAttribute('href')||'').slice(1);a.hidden=empty.includes(k)&&empty.length<ORDER.length});$('#hmGenres').classList.toggle('one',ORDER.length-empty.length===1);
  el.innerHTML=empty.length&&empty.length<ORDER.length?'<span class="lbl">Coming soon</span>'+empty.map(k=>`<a href="#${k}" style="--c:${GEN[k].col}"><i></i>${esc(GEN[k].name)}</a>`).join(''):''}
+/* ---------- landing v3: cycling word, live stats, trending rail, scroll reveal ---------- */
+const HXW=['Your voice.','Your bars.','Your sound.','Your hit.'];let hxWi=0;
+setInterval(()=>{const el=$('#hxWord');if(!el||document.hidden||!$('#v-home')||$('#v-home').offsetParent===null)return;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ el.classList.add('out');setTimeout(()=>{hxWi=(hxWi+1)%HXW.length;el.textContent=HXW[hxWi];el.classList.remove('out')},380)},2600);
+function hxCount(el,to){const from=+(el.dataset.v||0);if(from===to){el.textContent=to.toLocaleString('en-GB');return}el.dataset.v=to;const t0=performance.now(),d=900;
+ (function f(t){const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(to-from)*e).toLocaleString('en-GB');if(k<1)requestAnimationFrame(f)})(t0)}
+function renderStats(){const el=$('#hxStats');if(!el)return;const L=UP.filter(b=>b.shared&&!b.mk);if(!L.length){el.hidden=true;return}
+ const plays=L.reduce((a,b)=>a+(+b.plays||0),0),gen=new Set(L.map(b=>b.gk)).size;
+ if(!el.children.length)el.innerHTML='<div><b data-k="beats">0</b><span>Beats</span></div><div><b data-k="plays">0</b><span>Plays</span></div><div><b>£0</b><span>To sing on</span></div>';
+ el.hidden=false;hxCount(el.querySelector('[data-k=beats]'),L.length);const pe=el.querySelector('[data-k=plays]');
+ if(plays>=10){pe.parentElement.hidden=false;hxCount(pe,plays)}else{pe.parentElement.querySelector('span').textContent='Genres';hxCount(pe,gen)}}
+function renderTrend(){const box=$('#hxTrend'),rail=$('#hxRail');if(!box||!rail)return;const L=UP.filter(b=>b.shared&&!b.mk).sort((a,b)=>((+b.plays||0)-(+a.plays||0))||(b.created-a.created)).slice(0,8);
+ box.hidden=L.length<2;{const nw=$('#hmNew');if(nw&&L.length>=2)nw.hidden=true}if(L.length<2)return;
+ rail.innerHTML=L.map((b,i)=>`<div class="hx-tc" data-tid="${esc(b.id)}" style="--c:${(()=>{const v=String(b.col||''),m=v.match(/var\((--[\w-]+)\)/);return m?getComputedStyle(document.documentElement).getPropertyValue(m[1]).trim()||'#ff3b2f':(v||'#ff3b2f')})()}"><span class="rank">${i+1}</span><div class="art"></div><b>${esc(b.title)}</b><span class="meta">${esc(b.genre)}${b.bpm?' · '+esc(b.bpm)+' BPM':''}</span><div class="tags">${isNew(b)?'<i class="n">New</i>':''}${b.mood?`<i>${esc(b.mood)}</i>`:''}${isDemo(b)?'<i>Demo</i>':''}</div><div class="row2"><button type="button" class="pp" data-tplay aria-label="Play ${esc(b.title)}">▶</button>${demoLocked(b)?'<button type="button" class="sg" disabled>Listen only</button>':'<button type="button" class="sg" data-tsing>🎙 Sing</button>'}</div></div>`).join('');trendUI()}
+function trendUI(){document.querySelectorAll('.hx-tc').forEach(c=>{const on=!!(P.b&&P.b.id===c.dataset.tid&&P.playing);c.classList.toggle('playing',on);const b=c.querySelector('[data-tplay]');if(b)b.textContent=on?'❚❚':'▶'})}
+setInterval(trendUI,400);
+document.addEventListener('click',e=>{const c=e.target.closest('.hx-tc');if(!c)return;const b=byId(c.dataset.tid);if(!b)return;
+ if(e.target.closest('[data-tplay]')){toggle(b);setTimeout(trendUI,60)}else if(e.target.closest('[data-tsing]')){select(b);location.hash='studio'}});
+(function rvInit(){const els=()=>document.querySelectorAll('.rv:not(.in)');if(!('IntersectionObserver' in window)){els().forEach(x=>x.classList.add('in'));return}
+ const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{threshold:.12,rootMargin:'0px 0px -6% 0px'});els().forEach(x=>io.observe(x));
+ const sweep=()=>els().forEach(x=>{const r=x.getBoundingClientRect();if(r.width&&r.top<innerHeight)x.classList.add('in')});setTimeout(sweep,300);let st=0;addEventListener('scroll',()=>{if(st)return;st=requestAnimationFrame(()=>{st=0;sweep()})},{passive:true});addEventListener('hashchange',()=>setTimeout(sweep,350))})();
+window.BRHOME={stats:()=>renderStats(),trend:()=>renderTrend()};
 route();renderPicker();renderTakes();ui();loadLocal();Promise.resolve(initAdmin()).catch(()=>{}).finally(()=>{auInit();renderTakes()});loadShared();mkLoadShared();loadFeatured();setInterval(()=>{if(!document.hidden){loadShared();mkLoadShared()}},60000);requestAnimationFrame(frame);
 connectStore();
 if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{downloads=d;renderTakes()}).catch(()=>{});

@@ -98,8 +98,8 @@ async def main():
         desc = await pg.get_attribute('meta[name=description]', 'content') or ''; og = await pg.get_attribute('meta[property="og:image"]', 'content') or ''
         add('Google: description + share image tags', 'drill' in desc.lower() and og.endswith('og.png'), desc[:50])
         # --- NEW
-        t = await pg.text_content('#hmNew') or ''
-        add('Home shows "New this week" with the new beat only', 'Back roads' in t and 'Rewind' not in t, t[:60])
+        t = await pg.evaluate("[...document.querySelectorAll('#hxRail .hx-tc')].filter(c=>c.querySelector('.tags .n')).map(c=>c.querySelector('b').textContent)")
+        add('Home marks only the new beat as NEW (Trending beats)', t == ['Back roads'], t)
         await pg.goto(SITE + '#drill'); await pg.wait_for_timeout(1200)
         nb = await pg.evaluate("[...document.querySelectorAll('#list .row')].map(r=>[r.querySelector('.tt').textContent,!!r.querySelector('.newb')])")
         add('NEW badge only on beats added in the last 7 days', dict(nb) == {'Back roads': True, 'Rewind': False, 'Day Out': False}, nb)
