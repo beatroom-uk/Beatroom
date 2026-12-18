@@ -18,7 +18,7 @@ USERS = {'tok-amy': {'id': 'u-amy', 'email': 'amy@gmail.com', 'user_metadata': {
 BEATS = [{"id": 1, "title": "Back roads", "genre": "drill", "bpm": 145, "musical_key": None, "duration": 6, "path": "drill/a.wav", "owner_hash": None, "created_at": (now - timedelta(days=2)).isoformat(), "plays": 3, "mood": "Dark"},
          {"id": 2, "title": "Rewind", "genre": "drill", "bpm": 140, "musical_key": None, "duration": 6, "path": "drill/b.wav", "owner_hash": None, "created_at": (now - timedelta(days=30)).isoformat(), "plays": 9, "mood": "Bouncy"},
          {"id": 3, "title": "Day Out", "genre": "drill", "bpm": 142, "musical_key": None, "duration": 6, "path": "drill/c.wav", "owner_hash": None, "created_at": (now - timedelta(days=40)).isoformat(), "plays": 0, "mood": ""}]
-S = {'plays': [], 'moods': [], 'featured': None, 'feat_rpc': [], 'pub_uploads': [], 'datamuse': [], 'files': {}, 'rows': [], 'admins': {'mum@gmail.com'}, 'next': 10, 'login_as': 'tok-amy'}
+S = {'showcase': [], 'show_rpc': [], 'plays': [], 'moods': [], 'featured': None, 'feat_rpc': [], 'pub_uploads': [], 'datamuse': [], 'files': {}, 'rows': [], 'admins': {'mum@gmail.com'}, 'next': 10, 'login_as': 'tok-amy'}
 def wav(sec=6):
     b = io.BytesIO(); w = wave.open(b, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(22050)
     w.writeframes(b''.join(struct.pack('<h', int(6000 * math.sin(i / 30))) for i in range(22050 * sec))); w.close(); return b.getvalue()
@@ -59,6 +59,13 @@ async def handle(route, req):
         S['feat_rpc'].append(d); S['featured'] = None if not d['p_path'] else {'id': 1, 'title': d['p_title'], 'user_name': d['p_user'], 'genre': d['p_genre'], 'path': d['p_path'], 'dur': d['p_dur']}
         return await route.fulfill(status=204, headers=H)
     if p.path == '/rest/v1/featured': return await J([S['featured']] if S['featured'] else [])
+    if p.path == '/rest/v1/rpc/admin_add_showcase':
+        if not admin_ok(d): return await J({'message': 'no'}, 400)
+        S['show_rpc'].append(d); S['showcase'].insert(0, {'id': len(S['show_rpc']), 'title': d['p_title'], 'user_name': d['p_user'], 'genre': d['p_genre'], 'path': d['p_path'], 'dur': d['p_dur']}); return await route.fulfill(status=204, headers=H)
+    if p.path == '/rest/v1/rpc/admin_remove_showcase':
+        if not admin_ok(d): return await J({'message': 'no'}, 400)
+        S['showcase'] = [x for x in S['showcase'] if x['id'] != d['sid']]; return await route.fulfill(status=204, headers=H)
+    if p.path == '/rest/v1/showcase': return await J(S['showcase'])
     if p.path.startswith('/storage/v1/object/sign/songs/') and m == 'POST':
         path = urllib.parse.unquote(p.path.split('/sign/songs/')[1])
         if not w or not (path.startswith(w['id'] + '/') or is_adm): return await J({'error': 'no'}, 403)
@@ -191,20 +198,20 @@ async def main():
         ok_ids = {r['id']: r.get('feature_ok') for r in S['rows']}
         add('Owners: ★ Feature only on songs whose singer said yes', rows and all(f == bool(ok_ids.get(i)) for i, f in rows) and any(f for _, f in rows) and not all(f for _, f in rows), rows)
         await pg.locator('#acctAdmin [data-sfeat]').first.click(); await pg.wait_for_timeout(2000)
-        fr = S['feat_rpc'][-1] if S['feat_rpc'] else {}
+        fr = S['show_rpc'][-1] if S['show_rpc'] else {}
         add('Featuring copies the song to public storage', S['pub_uploads'] and S['pub_uploads'][-1][0].startswith('featured/') and S['pub_uploads'][-1][1] > 1000, S['pub_uploads'][-1:] )
         add('Featured with FIRST NAME only', fr.get('p_user') == 'Amy', fr.get('p_user'))
         await pg.goto(SITE + '#home'); await pg.wait_for_timeout(1500)
         ht = await pg.text_content('#hmSotw') or ''
-        add('Home page shows Song of the week + player', 'Song of the week' in ht and 'by Amy' in ht and 'Jones' not in ht and await pg.locator('#hmSotw audio').count() == 1, ht[:70])
+        add('Home page: Made on BeatRoom shows it as Song of the week', 'Made on BeatRoom' in ht and 'Song of the week' in ht and 'by Amy' in ht and 'Jones' not in ht and await pg.locator('#hmSotw [data-showplay]').count() == 1, ht[:70])
         # --- owner sets a mood
         await pg.goto(f'http://127.0.0.1:{PORT}/index.html?admin={KEY}#drill'); await pg.wait_for_timeout(1500)
         btn = pg.locator('#list .row[data-id="sb-3"] [data-act="mood"]'); add('Owner sees Mood · plays button', await btn.count() == 1, await btn.text_content() if await btn.count() else '')
         await btn.click(); await pg.wait_for_timeout(200); await pg.click('#byBody [data-setmood="Chill"]'); await pg.wait_for_timeout(800)
         add('Owner sets mood (saved online)', S['moods'] == [(3, 'Chill')], S['moods'])
         await pg.goto(f'http://127.0.0.1:{PORT}/index.html?admin={KEY}#studio'); await pg.wait_for_timeout(2500)
-        await pg.click('#unfeat'); await pg.wait_for_timeout(1200)
-        add('Owner can remove Song of the week', S['featured'] is None and S['feat_rpc'][-1]['p_path'] == '')
+        await pg.locator('[data-unfeat]').first.click(); await pg.wait_for_timeout(1200)
+        add('Owner can remove a song from the home page', S['showcase'] == [])
         await pg.screenshot(path='/tmp/newfeatures.png', full_page=True); await br.close()
     srv.shutdown()
     for n, ok, d in res: print(f"  {'PASS' if ok else 'FAIL'}  {n:62} {d}")

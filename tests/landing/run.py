@@ -12,12 +12,16 @@ now=datetime.now(timezone.utc)
 BEATS=[{"id":2,"title":"Rewind","genre":"drill","bpm":140,"duration":6,"path":"d/b.wav","created_at":(now-timedelta(days=30)).isoformat(),"plays":40,"buy_url":"https://payhip.com/b/iba0D","buy_price":"£10"},
        {"id":1,"title":"Back roads","genre":"drill","bpm":145,"duration":6,"path":"d/a.wav","created_at":(now-timedelta(days=2)).isoformat(),"plays":3,"mood":"Dark","buy_url":"https://payhip.com/b/M9zGb","buy_price":"£10"},
        {"id":3,"title":"Day Out","genre":"drill","bpm":142,"duration":6,"path":"d/c.wav","created_at":(now-timedelta(days=1)).isoformat(),"plays":99}]
+SHOWCASE={'rows':[],'status':200}
+FEATURED=[]
 def serve():
     h=functools.partial(http.server.SimpleHTTPRequestHandler,directory=ROOT);h.log_message=lambda *a:None
     s=http.server.ThreadingHTTPServer(('127.0.0.1',PORT),h);threading.Thread(target=s.serve_forever,daemon=True).start()
 async def handle(route,req):
     u=req.url;H={'access-control-allow-origin':'*'}
     if '/storage/v1/object/public/beats/' in u:return await route.fulfill(status=200,body=WAV,headers={**H,'content-type':'audio/wav'})
+    if '/rest/v1/showcase' in u:return await route.fulfill(status=SHOWCASE['status'],content_type='application/json',body=json.dumps(SHOWCASE['rows'] if SHOWCASE['status']==200 else {'message':'not found'}),headers=H)
+    if '/rest/v1/featured' in u:return await route.fulfill(status=200,content_type='application/json',body=json.dumps(FEATURED),headers=H)
     if '/rest/v1/beats' in u:return await route.fulfill(status=200,content_type='application/json',body=json.dumps(BEATS),headers=H)
     return await route.fulfill(status=200,content_type='application/json',body='[]',headers=H)
 async def main():
@@ -61,6 +65,26 @@ async def main():
             n_in=await pg.evaluate("document.querySelectorAll('.rv.in').length");n_all=await pg.evaluate("document.querySelectorAll('.rv').length")
             add(f'{name}: sections animate in when scrolled to',n_all>=6 and n_in>=n_all-1,f'{n_in}/{n_all}')
             await pg.evaluate('window.scrollTo(0,0)');await pg.wait_for_timeout(300)
+            if name=='phone':
+                t=await pg.text_content('#hmSotw') or ''
+                add('Made on BeatRoom: no songs yet -> "Your song could be here" + Record button (visible)','Your song could be here' in t and await pg.is_visible('#hmSotw .mob-empty') and await pg.locator('#hmSotw a[href="#studio"]').count()==1,t[:50])
+                add('Hype: light beams + reactive canvas in the hero',await pg.locator('.hx-beams i').count()==4 and await pg.locator('#hxFx').count()==1)
+                await pg.click('#hxPlay');await pg.wait_for_timeout(1500)
+                add('Hype: hero reacts while a beat plays (canvas drawing)',await pg.evaluate("(()=>{const c=document.querySelector('#hxFx');const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i])n++;return n>200})()"))
+                await pg.click('#hxPlay');await pg.wait_for_timeout(300)
+                SHOWCASE['rows']=[{'id':3,'title':'Late Night','user_name':'Amy','genre':'drill','path':'featured/3.wav','dur':6},{'id':2,'title':'Sunday','user_name':'Jo','genre':'afro','path':'featured/2.wav','dur':6},{'id':1,'title':'Rain','user_name':'Kai','genre':'rnb','path':'featured/1.wav','dur':6}]
+                await pg.evaluate('BRSHOW.reload()');await pg.wait_for_timeout(600)
+                t=await pg.text_content('#hmSotw') or ''
+                add('Made on BeatRoom: newest song is Song of the week, others in a grid','Song of the week' in t and await pg.text_content('#hmSotw .mob-t')=='Late Night' and await pg.locator('#hmSotw .mob-c').count()==2)
+                await pg.click('#hxPlay');await pg.wait_for_timeout(500)
+                await pg.locator('#hmSotw .mob-top [data-showplay]').click();await pg.wait_for_timeout(900)
+                add('Playing a fan song works and pauses the beat',await pg.evaluate("document.querySelector('#hmSotw .mob-top').classList.contains('playing')") and not await pg.evaluate("document.querySelector('#hxCard').classList.contains('playing')"))
+                await pg.locator('#hmSotw .mob-top [data-showplay]').click();await pg.wait_for_timeout(300)
+                add('Pausing the fan song works',not await pg.evaluate("document.querySelector('#hmSotw .mob-top').classList.contains('playing')"))
+                SHOWCASE['status']=404;FEATURED.append({'id':1,'title':'Old Song','user_name':'Sam','genre':'drill','path':'featured/9.wav','dur':4})
+                await pg.reload();await pg.wait_for_timeout(1500)
+                add('Before the new SQL is run, the old Song of the week still shows',await pg.text_content('#hmSotw .mob-t')=='Old Song')
+                SHOWCASE['status']=200;SHOWCASE['rows']=[];FEATURED.clear()
             await pg.click('#hxSing');await pg.wait_for_timeout(800)
             add(f'{name}: Sing on it opens the Studio with that beat',(await pg.evaluate('location.hash'))=='#studio' and 'Back roads' in (await pg.text_content('#v-studio') or ''))
             await c.close()
