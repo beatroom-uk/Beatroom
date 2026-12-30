@@ -923,7 +923,7 @@ html.is-admin .brand::after{content:"ADMIN";font:700 10px Inter,sans-serif;lette
  <div class="picker" id="picker"></div>
 </div></div>
 <div class="maintsc" id="maintScreen" hidden role="alertdialog" aria-labelledby="mtT"><div class="mt-glow"></div>
-<div class="mt-tape"><div class="mt-tape-in">DOWN FOR MAINTENANCE ✦ BACK AT <span class="mtBackT">4AM</span> ✦ NEW UPGRADES LOADING ✦ DOWN FOR MAINTENANCE ✦ BACK AT <span class="mtBackT">4AM</span> ✦ NEW UPGRADES LOADING ✦ </div></div>
+<div class="mt-tape"><div class="mt-tape-in">DOWN FOR MAINTENANCE ✦ BACK AT <span class="mtBackT">4PM</span> ✦ NEW UPGRADES LOADING ✦ DOWN FOR MAINTENANCE ✦ BACK AT <span class="mtBackT">4PM</span> ✦ NEW UPGRADES LOADING ✦ </div></div>
 <canvas id="mtFx" aria-hidden="true"></canvas><div class="mt-disco" id="mtDisco" aria-hidden="true"><div class="mt-beams"><i style="--c:#ff2fd6;--a:-38deg;--d:5.2s;--f:2.3s"></i><i style="--c:#2fe9ff;--a:-18deg;--d:6.4s;--f:3.1s"></i><i style="--c:#ffe14a;--a:0deg;--d:4.6s;--f:2.7s"></i><i style="--c:#7b5cff;--a:20deg;--d:5.8s;--f:1.9s"></i><i style="--c:#3dff8a;--a:40deg;--d:6.9s;--f:3.6s"></i><i style="--c:#ff5a2f;--a:-55deg;--d:7.3s;--f:2.9s"></i><i style="--c:#2fe9ff;--a:58deg;--d:5.5s;--f:2.1s"></i></div><div class="mt-spots"><i style="--c:#ff2fd6;--x:15%;--y:70%;--d:9s;--f:2.6s"></i><i style="--c:#2fe9ff;--x:75%;--y:80%;--d:11s;--f:3.3s"></i><i style="--c:#ffe14a;--x:45%;--y:90%;--d:8s;--f:2.2s"></i><i style="--c:#3dff8a;--x:85%;--y:60%;--d:12s;--f:3.9s"></i><i style="--c:#7b5cff;--x:25%;--y:55%;--d:10s;--f:2.9s"></i></div></div><div class="mt-flash" id="mtFlash" aria-hidden="true"></div><div class="mt-grain" aria-hidden="true"></div>
 <div class="mt-in">
  <div class="mt-top">
@@ -933,7 +933,7 @@ html.is-admin .brand::after{content:"ADMIN";font:700 10px Inter,sans-serif;lette
  <div class="mt-clock" aria-live="polite">
   <div class="mt-fl"><b id="mtH">0</b><span>hours</span></div><i>:</i><div class="mt-fl"><b id="mtM">00</b><span>mins</span></div><i>:</i><div class="mt-fl"><b id="mtS">00</b><span>secs</span></div>
  </div>
- <p class="mt-back">Back at <b id="mtBack">4am</b> local time</p>
+ <p class="mt-back">Back at <b id="mtBack">4pm</b> local time</p>
  <div class="mt-bar"><i id="mtBar"></i></div>
  <div class="mt-pad-wrap"><div class="mt-seq-head"><p class="mt-pad-t">While you wait, make a beat 🥁</p><span class="mt-bpm" id="mtBpm">140 BPM</span></div>
   <p class="mt-howto">Tap the squares to add sounds, then press <b>▶ Play</b>.</p>
@@ -2058,18 +2058,18 @@ window.BRSHARE={make:makeShareVideo,mime:shMime,_file:()=>SH.last,state:()=>({bu
 window.BRNEW={isNew,moods:()=>MOODS,moodF:()=>moodF,featured:()=>FEAT.row,played:()=>[...PLAYED]};
 
 /* ---------- maintenance: notice before, full "under maintenance" screen during (UK time; Dec = GMT). Admin link still works. ---------- */
-/* every night 00:00-04:00 UK time (handles summer time). Notice shows from 20:00 UK. */
-const MAINT={fromH:0,toH:4,noticeH:20};
+/* every day 14:00-16:00 UK time (handles summer time). */
+const MAINT={fromH:14,toH:16};
 function ukHMS(now){const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'}).formatToParts(new Date(now)),g=t=>+(p.find(x=>x.type===t)||{value:0}).value;return [g('hour'),g('minute'),g('second')]}
 const maintAdmin=()=>{if(window.DEMO_ADM!==undefined)return window.DEMO_ADM;try{if(isAdm())return true}catch(e){}try{return /[?&]admin=(?!off)/.test(location.search)||!!localStorage.getItem('br-admin')}catch(e){return false}};
 const ukTime=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit',hour12:true}).replace(':00','').replace(/\s/g,'');
 function renderMaint(now=(window.DEMO_T||Date.now())){const el=$('#maint'),sc=$('#maintScreen');if(!el||!sc)return;
- const [h,m,sec]=ukHMS(now),secs=h*3600+m*60+sec,during=h>=MAINT.fromH&&h<MAINT.toH,before=!during,endT=now+((during?MAINT.toH*3600:(24+MAINT.toH)*3600)-secs)*1000,startT=now+(24*3600-secs)*1000,adm=maintAdmin();
+ const [h,m,sec]=ukHMS(now),secs=h*3600+m*60+sec,during=h>=MAINT.fromH&&h<MAINT.toH,before=!during,toStart=((MAINT.fromH*3600-secs)%86400+86400)%86400,startT=now+toStart*1000,endT=during?now+(MAINT.toH*3600-secs)*1000:startT+(MAINT.toH-MAINT.fromH)*3600e3,adm=maintAdmin();
  sc.hidden=!(during&&!adm);{const mb=$('#mtBack');if(mb)mb.textContent=ukTime(endT);document.querySelectorAll('.mtBackT').forEach(x=>x.textContent=ukTime(endT).toUpperCase());MTS.end=endT;MTS.start=endT-(MAINT.toH-MAINT.fromH)*3600e3;if(during&&!adm){setTimeout(mtTick,0);if(!SEQ.grid)seqLoad('drill')}}document.documentElement.classList.toggle('maint-on',during&&!adm);
  if(during&&!adm){try{if(P.playing)pause()}catch(e){}}
  el.hidden=!(before||(during&&adm));if(el.hidden)return;const loc=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
  const lm=Math.max(1,Math.ceil((startT-now)/60000)),lh=Math.floor(lm/60),ltxt=lh?`${lh}h ${String(lm%60).padStart(2,'0')}m`:`${lm} min`;
- el.innerHTML=before?`🔧 Maintenance starts in <b class="mtleft">${ltxt}</b> <span class="mtwhen">Every night ${loc(startT)}–${ukTime(endT)} (local time). BeatRoom closes during that time.</span>`
+ el.innerHTML=before?`🔧 Maintenance starts in <b class="mtleft">${ltxt}</b> <span class="mtwhen">Every day ${ukTime(startT)}–${ukTime(endT)} (local time). BeatRoom closes during that time.</span>`
   :`🔧 <b>Maintenance mode is ON</b> until ${ukTime(endT)}. Visitors see the maintenance screen. You can still use BeatRoom on your admin link.`}
 /* maintenance screen: live countdown + beat pad */
 const MTS={t:0,end:0,start:0,ac:null};
@@ -2153,9 +2153,9 @@ if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{down
 <div id="demobar" style="position:fixed;left:0;right:0;bottom:0;z-index:100000;background:#111;border-top:3px solid #ffd64a;padding:8px 8px 10px;font:600 13px system-ui;color:#fff;text-align:center">
 <div style="margin-bottom:6px">🧪 MAINTENANCE DEMO (not the real site) · pick a time:</div>
 <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">
-<button data-demo="before">Before 00:00</button><button data-demo="during">00:00–4am visitor</button><button data-demo="admin">00:00–4am you (admin)</button><button data-demo="after">After 4am</button></div></div>
+<button data-demo="before">Before 2pm</button><button data-demo="during">2–4pm visitor</button><button data-demo="admin">2–4pm you (admin)</button><button data-demo="after">After 4pm</button></div></div>
 <style>#demobar button{border:1px solid #555;background:#222;color:#fff;padding:8px 10px;font:600 13px system-ui}#demobar button.on{background:#ffd64a;color:#000;border-color:#ffd64a}body{padding-bottom:96px}</style>
-<script>(function(){var T={before:['2026-12-15T22:30:00Z',false],during:['2026-12-16T01:00:00Z',false],admin:['2026-12-16T01:00:00Z',true],after:['2026-12-16T04:00:00Z',false]};
+<script>(function(){var T={before:['2026-12-15T12:30:00Z',false],during:['2026-12-15T15:00:00Z',false],admin:['2026-12-15T15:00:00Z',true],after:['2026-12-15T16:00:00Z',false]};
 function go(k){window.DEMO_T=Date.parse(T[k][0]);window.DEMO_ADM=T[k][1];document.querySelectorAll('#demobar button').forEach(function(b){b.classList.toggle('on',b.dataset.demo===k)});if(window.BRMAINT)BRMAINT.render()}
 document.querySelectorAll('#demobar button').forEach(function(b){b.onclick=function(){go(b.dataset.demo)}});
 var v=(location.search.match(/[?&]view=(\w+)/)||[])[1];if(v&&T[v]){document.getElementById('demobar').style.display='none';document.body.style.paddingBottom='0'}var k=v&&T[v]?v:'before';window.addEventListener('load',function(){setTimeout(function(){go(k)},300)});go(k)})();</script>

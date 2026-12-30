@@ -1,4 +1,4 @@
-"""Maintenance test: notice before 00:00, full closed screen 00:00-04:00 for visitors, admin link still works, gone after 4am."""
+"""Maintenance test: notice before 2pm, full closed screen 2pm-4pm UK for visitors, admin link still works, back after 4pm."""
 import asyncio,functools,http.server,threading,sys
 from playwright.async_api import async_playwright
 def serve():
@@ -12,18 +12,18 @@ async def main():
             pg=await b.new_page(viewport={'width':390,'height':844});pg.on('pageerror',lambda e:errs.append(str(e)))
             await pg.route('https://motyclrfubkxfhetvvdk.supabase.co/**',lambda r:r.fulfill(status=200,body='true' if 'rpc/br_is_admin' in r.request.url else '[]',content_type='application/json',headers={'access-control-allow-origin':'*'}))
             await pg.goto(url);await pg.wait_for_timeout(800)
-            for label,t,want_banner,want_screen in [('13:40 daytime','2026-12-15T13:40:00Z','starts in 10h 20m',False),('20:30 evening','2026-12-15T20:30:00Z','starts in 3h 30m',False),('23:55','2026-12-15T23:55:00Z','starts in 5 min',False),('00:05','2026-12-16T00:05:00Z',None,True),('03:59','2026-12-16T03:59:00Z',None,True),('04:00','2026-12-16T04:00:00Z','starts in 20h 00m',False),('next night 01:00','2026-12-17T01:00:00Z',None,True),('summer 00:30 BST','2027-07-01T23:30:00Z',None,True),('summer 04:30 BST','2027-07-02T03:30:00Z','starts in 19h 30m',False)]:
+            for label,t,want_banner,want_screen in [('13:40 before','2026-12-15T13:40:00Z','starts in 20 min',False),('08:00 morning','2026-12-15T08:00:00Z','starts in 6h 00m',False),('14:05','2026-12-15T14:05:00Z',None,True),('15:59','2026-12-15T15:59:00Z',None,True),('16:00','2026-12-15T16:00:00Z','starts in 22h 00m',False),('next day 15:00','2026-12-16T15:00:00Z',None,True),('summer 14:30 BST','2027-07-01T13:30:00Z',None,True),('summer 16:30 BST','2027-07-01T15:30:00Z','starts in 21h 30m',False),('00:30 night (open now)','2026-12-16T00:30:00Z','starts in 13h 30m',False)]:
                 await pg.evaluate(f"window.DEMO_T=Date.parse('{t}');BRMAINT.render(window.DEMO_T)")
                 scr=await pg.is_visible('#maintScreen');ban=await pg.is_visible('#maint');tx=(await pg.text_content('#maint')) if ban else ''
                 if who=='admin' and want_screen: good=(not scr) and 'Maintenance mode is ON' in tx
-                elif want_screen: good=scr and 'Back at 4am local time' in (await pg.text_content('#maintScreen'))
+                elif want_screen: good=scr and 'Back at 4pm local time' in (await pg.text_content('#maintScreen'))
                 elif want_banner: good=(not scr) and ban and want_banner in tx
                 else: good=(not scr) and (not ban)
                 ok.append(good);print('PASS' if good else 'FAIL',who,label,'| screen',scr,'| banner:',tx[:70])
-                if who=='visitor' and label=='00:05':
+                if who=='visitor' and label=='14:05':
                     await pg.wait_for_timeout(1300)
                     cd=[await pg.text_content(x) for x in ('#mtH','#mtM','#mtS')]; bar=await pg.evaluate("parseFloat(document.querySelector('#mtBar').style.width)")
-                    g=cd[0]=='3' and cd[1]=='54' and 0<bar<5; ok.append(g); print('PASS' if g else 'FAIL','countdown 00:05 -> 3:54:xx, bar just started',cd,bar)
+                    g=cd[0]=='1' and cd[1]=='54' and 0<bar<5; ok.append(g); print('PASS' if g else 'FAIL','countdown 14:05 -> 1:54:xx, bar just started',cd,bar)
                     await pg.locator('[data-mtp=kick]').dispatch_event('pointerdown'); await pg.wait_for_timeout(100)
                     n=await pg.locator('#mtSeq .st').count(); on=await pg.locator('#mtSeq .st.on').count()
                     g=n==64 and on>5; ok.append(g); print('PASS' if g else 'FAIL','beat maker: 4 rows x 16 steps, drill pattern loaded',n,on)
@@ -47,10 +47,10 @@ async def main():
                     await pg.click('#mtLights'); g=not await pg.is_visible('#mtFlash') and (await pg.text_content('#mtLights'))=='💡 Lights on'; ok.append(g); print('PASS' if g else 'FAIL','disco: Lights off also stops the flashing')
                     await pg.click('#mtLights'); g=await pg.locator('#mtFlash.off').count()==0; ok.append(g); print('PASS' if g else 'FAIL','disco: Lights back on')
                     await pg.screenshot(path='/tmp/maint_screen.png')
-                if who=='visitor' and label=='03:59':
+                if who=='visitor' and label=='15:59':
                     await pg.wait_for_timeout(1300); cd=[await pg.text_content(x) for x in ('#mtH','#mtM')]; bar=await pg.evaluate("parseFloat(document.querySelector('#mtBar').style.width)")
-                    g=cd==['0','00'] and bar>99; ok.append(g); print('PASS' if g else 'FAIL','countdown 03:59 -> 0:00:xx, bar nearly full',cd,bar)
-                if who=='visitor' and label.startswith('20:30'): await pg.screenshot(path='/tmp/maint.png',clip={'x':0,'y':0,'width':390,'height':300})
+                    g=cd==['0','00'] and bar>99; ok.append(g); print('PASS' if g else 'FAIL','countdown 15:59 -> 0:00:xx, bar nearly full',cd,bar)
+                if who=='visitor' and label.startswith('13:40'): await pg.screenshot(path='/tmp/maint.png',clip={'x':0,'y':0,'width':390,'height':300})
             await pg.close()
         print('errs',errs);r=all(ok) and not errs;print('OVERALL','PASS' if r else 'FAIL');await b.close();sys.exit(0 if r else 1)
 asyncio.run(main())
