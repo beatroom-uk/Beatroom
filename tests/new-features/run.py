@@ -126,15 +126,14 @@ async def main():
         order = await pg.evaluate("[...document.querySelectorAll('#list .row .tt')].map(x=>x.textContent)")
         add('"Most played" sort puts the most played first', order[0] == 'Rewind' and order[-1] == 'Day Out', order)
         add('Visitors don’t see the owner Mood/plays button', await pg.locator('[data-act="mood"]').count() == 0)
-        # --- buy sheet licence
-        BEATS[0]['buy_url'] = 'https://payhip.com/b/M9zGb'; BEATS[0]['buy_price'] = '£10'
+        # --- free download sheet links the licence
         await pg.reload(); await pg.wait_for_timeout(1500)
-        await pg.locator('#list .row[data-id="sb-1"] [data-act="buy"]').click(); await pg.wait_for_timeout(300)
+        await pg.locator('#list .row[data-id="sb-1"] [data-act="dl"]').click(); await pg.wait_for_timeout(300)
         bt = await pg.text_content('#byBody') or ''
-        add('Buy sheet explains the licence + links to it', '100,000 streams' in bt and 'Prod. by BeatRoom' in bt and await pg.locator('#byBody a[href="licence.html"]').count() == 1, '')
+        add('Free download sheet explains the licence + links to it', 'unlimited streams' in bt and 'Prod. by BeatRoom' in bt and await pg.locator('#byBody a[href="licence.html"]').count() == 1, '')
         await pg.click('#byClose')
         lp = await ctx.new_page(); await lp.goto(f'http://127.0.0.1:{PORT}/licence.html'); lt = await lp.text_content('body')
-        add('Licence page: £10, 100,000 streams, credit, non-exclusive', all(x in lt for x in ['£10', '100,000 streams', 'Prod. by BeatRoom', 'non-exclusive'])); await lp.close()
+        add('Licence page: free for profit, credit, non-exclusive', all(x in lt for x in ['free for profit', 'Prod. by BeatRoom', 'non-exclusive'])); await lp.close()
         # --- rhymes
         await pg.goto(SITE + '#studio'); await pg.wait_for_timeout(1200)
         await pg.click('#bChoose'); await pg.wait_for_timeout(300); await pg.click('#picker .pick'); await pg.wait_for_timeout(500)

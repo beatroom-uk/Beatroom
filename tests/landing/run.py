@@ -41,7 +41,7 @@ async def main():
             await pg.click('#hxPlay');await pg.wait_for_timeout(500)
             add(f'{name}: Pause stops it',not await pg.evaluate("document.querySelector('#hxCard').classList.contains('playing')"))
             await pg.click('#hxBuy');await pg.wait_for_timeout(300)
-            add(f'{name}: Buy clean opens the shop sheet for that beat','Back roads' in (await pg.text_content('#byBody') or '') and await pg.is_visible('#buysheet'))
+            add(f'{name}: Free clean beat opens the download panel for that beat','Back roads' in (await pg.text_content('#byBody') or '') and await pg.locator('#dlGo').count()==1)
             await pg.click('#byClose');await pg.wait_for_timeout(200)
             hidden=await pg.evaluate("[...document.querySelectorAll('#hmGenres .hm-g')].filter(a=>a.offsetParent).map(a=>a.getAttribute('href'))")
             soon=await pg.evaluate("[...document.querySelectorAll('#hxSoon a')].map(a=>a.textContent)")

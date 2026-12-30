@@ -941,7 +941,7 @@ html.is-admin .brand::after{content:"ADMIN";font:700 10px Inter,sans-serif;lette
   <div class="mt-seq-ctl"><button class="mt-btn pri" id="mtPlay">▶ Play</button><button class="mt-btn" data-mtpre="drill">UK Drill</button><button class="mt-btn" data-mtpre="afro">Afro</button><button class="mt-btn" data-mtpre="trap">Bounce</button><button class="mt-btn" id="mtClear">Clear</button></div>
   <div class="mt-pads"><button data-mtp="kick">KICK</button><button data-mtp="snare">SNARE</button><button data-mtp="hat">HI-HAT</button><button data-mtp="808">808</button></div>
  </div>
- <div class="mt-new"><p class="mt-new-t">New on BeatRoom</p><p class="mt-new-i" id="mtNew">📲 Share your song as a video</p></div>
+ <div class="mt-new"><p class="mt-new-t">New on BeatRoom</p><p class="mt-new-i" id="mtNew">⬇ Free clean beat downloads</p></div>
  <div class="mt-acts"><button class="mt-btn" id="mtLights">💡 Lights off</button><button class="mt-btn" id="mtNotify">🔔 Tell me when it's back</button></div>
  <a class="mt-tt" href="https://www.tiktok.com/@beatroomuk" target="_blank" rel="noopener">Follow <b>@beatroomuk</b> on TikTok for updates</a>
 </div>
@@ -2094,7 +2094,7 @@ document.addEventListener('click',e=>{const st=e.target.closest('[data-sr]');if(
  if(e.target.closest('#mtNotify'))mtNotify();
  if(e.target.closest('#mtLights')){const d=$('#mtDisco'),off=!d.classList.contains('off');d.classList.toggle('off',off);{const f=$('#mtFlash');if(f)f.classList.toggle('off',off)}$('#mtLights').textContent=off?'💡 Lights on':'💡 Lights off';try{localStorage.setItem('br-disco',off?'0':'1')}catch(_){}}});
 try{if(localStorage.getItem('br-disco')==='0'){const d=document.getElementById('mtDisco'),b=document.getElementById('mtLights');if(d)d.classList.add('off');{const f=document.getElementById('mtFlash');if(f)f.classList.add('off')}if(b)b.textContent='💡 Lights on'}}catch(e){}
-const MTNEW=['📲 Share your song as a video','🎯 Rhymes for your lyrics in the Studio','🎭 Filter beats by mood','★ Song of the week on the home page','🆕 New beats get a NEW badge','🔧 Fix my sound makes your voice clean'];let mtNi=0;
+const MTNEW=['⬇ Free clean beat downloads','📲 Share your song as a video','🎯 Rhymes for your lyrics in the Studio','🎭 Filter beats by mood','★ Song of the week on the home page','🆕 New beats get a NEW badge','🔧 Fix my sound makes your voice clean'];let mtNi=0;
 setInterval(()=>{const el=$('#mtNew'),sc=$('#maintScreen');if(!el||!sc||sc.hidden)return;el.style.opacity=0;setTimeout(()=>{mtNi=(mtNi+1)%MTNEW.length;el.textContent=MTNEW[mtNi];el.style.opacity=1},350)},4000);
 const MTN={want:false};
 async function mtNotify(){const b=$('#mtNotify');if(!('Notification' in window)){if(b)b.textContent='✓ Keep this page open, it reopens by itself at '+ukTime(MTS.end);MTN.want=true;return}

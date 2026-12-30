@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="BeatRoom">
 <title>BeatRoom — Free UK drill, R&amp;B &amp; Afro beats to sing on</title>
-<meta name="description" content="Free UK drill, R&amp;B, Afrobeats, jazz and rock beats to sing on. Record your vocals on your phone, add autotune, fix your sound and share your song. Clean beats £10.">
+<meta name="description" content="Free UK drill, R&amp;B, Afrobeats, jazz and rock beats to sing on. Record your vocals on your phone, add autotune, fix your sound and share your song. Free clean downloads.">
 <link rel="canonical" href="https://beatroom-uk.github.io/Beatroom/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BeatRoom">
@@ -860,7 +860,7 @@ html.is-admin .brand::after{content:"ADMIN";font:700 10px Inter,sans-serif;lette
     <b class="hx-title" id="hxTitle">Loading beats…</b>
     <span class="hx-sub" id="hxSub">&nbsp;</span>
     <div class="hx-wave" id="hxWave" aria-hidden="true"></div>
-    <div class="hx-row"><button type="button" class="hx-pp" id="hxPlay" aria-label="Play">▶</button><button type="button" class="hx-btn sm" id="hxSing">🎙 Sing on it</button><button type="button" class="hx-btn sm gold" id="hxBuy" hidden>Buy clean £10</button></div>
+    <div class="hx-row"><button type="button" class="hx-pp" id="hxPlay" aria-label="Play">▶</button><button type="button" class="hx-btn sm" id="hxSing">🎙 Sing on it</button><button type="button" class="hx-btn sm gold" id="hxBuy" hidden>⬇ Free clean beat</button></div>
    </div>
   </div>
   <span id="hmBeats" hidden>0</span>
@@ -883,7 +883,7 @@ html.is-admin .brand::after{content:"ADMIN";font:700 10px Inter,sans-serif;lette
   </div>
   <div class="hm-sec rv"><span class="eyebrow" style="--c:var(--acc)">How it works</span><h2 class="hm-h2">Three steps</h2></div>
   <div class="hx-steps rv"><div><b>1</b><h3>Pick a beat</h3><p>Drill, R&amp;B, Afro and more.</p></div><div><b>2</b><h3>Hit record</h3><p>Sing over it on your phone.</p></div><div><b>3</b><h3>Share it</h3><p>Save it or post it as a video.</p></div></div>
-  <div class="hx-cta rv"><div class="hx-cta-in"><h2>Your next hit<br>starts here.</h2><p>Free beats, a studio on your phone, and no sign-up. Love a beat? Get it clean for £10.</p><div class="hx-ctas"><a class="hx-btn pri" href="#studio">🎙 Start singing</a><a class="hx-btn" href="#drill">▶ Browse beats</a></div><a class="hx-tt" href="https://www.tiktok.com/@beatroomuk" target="_blank" rel="noopener">Follow <b>@beatroomuk</b> on TikTok</a></div></div>
+  <div class="hx-cta rv"><div class="hx-cta-in"><h2>Your next hit<br>starts here.</h2><p>Free beats, a studio on your phone, and no sign-up. Love a beat? Download it clean, free.</p><div class="hx-ctas"><a class="hx-btn pri" href="#studio">🎙 Start singing</a><a class="hx-btn" href="#drill">▶ Browse beats</a></div><a class="hx-tt" href="https://www.tiktok.com/@beatroomuk" target="_blank" rel="noopener">Follow <b>@beatroomuk</b> on TikTok</a></div></div>
   <footer class="hm-foot">© 2026 BeatRoom · beatroom-uk.github.io/Beatroom · <a href="licence.html">Beat licence</a> · <a href="privacy.html">Privacy</a></footer>
  </div>
 </section>
@@ -1088,7 +1088,7 @@ html.is-admin .brand::after{content:"ADMIN";font:700 10px Inter,sans-serif;lette
   <div class="mt-seq-ctl"><button class="mt-btn pri" id="mtPlay">▶ Play</button><button class="mt-btn" data-mtpre="drill">UK Drill</button><button class="mt-btn" data-mtpre="afro">Afro</button><button class="mt-btn" data-mtpre="trap">Bounce</button><button class="mt-btn" id="mtClear">Clear</button></div>
   <div class="mt-pads"><button data-mtp="kick">KICK</button><button data-mtp="snare">SNARE</button><button data-mtp="hat">HI-HAT</button><button data-mtp="808">808</button></div>
  </div>
- <div class="mt-new"><p class="mt-new-t">New on BeatRoom</p><p class="mt-new-i" id="mtNew">📲 Share your song as a video</p></div>
+ <div class="mt-new"><p class="mt-new-t">New on BeatRoom</p><p class="mt-new-i" id="mtNew">⬇ Free clean beat downloads</p></div>
  <div class="mt-acts"><button class="mt-btn" id="mtLights">💡 Lights off</button><button class="mt-btn" id="mtNotify">🔔 Tell me when it's back</button></div>
  <a class="mt-tt" href="https://www.tiktok.com/@beatroomuk" target="_blank" rel="noopener">Follow <b>@beatroomuk</b> on TikTok for updates</a>
 </div>
@@ -1322,7 +1322,7 @@ function art(b){const r=mul(b.seed+5);let s=`<svg viewBox="0 0 40 40" preserveAs
  for(let i=0;i<7;i++)s+=`<rect x="${3+i*5}" y="${(r()*20+12).toFixed(1)}" width="3" height="40" rx="1.5" style="fill:${b.col}" opacity="${(.3+r()*.6).toFixed(2)}"/>`;return s+'</svg>'}
 /* demo beats: listen only, can't be sung on (owners still can, to test) */
 const DEMO_TITLES=['day out'];const isDemo=b=>!!b&&DEMO_TITLES.includes(String(b.title||'').trim().toLowerCase());const demoLocked=b=>isDemo(b)&&!isAdm();
-const cardHTML=b=>`<article class="card row" style="--c:${b.col}" data-id="${b.id}"><div class="cart">${art(b)}${b.up?`<span class="badge">${b.shared?(b.mine?'Your beat · Shared':'Shared'):b.local?(b.saved?'Saved ✓':'Not saved yet'):'Your upload'}</span>`:''}${isNew(b)?'<span class="newb">NEW</span>':''}${isDemo(b)?'<span class="demob">DEMO</span>':''}<button class="pp" data-act="play" aria-label="Play ${esc(b.title)}">${IPLAY}</button></div><div class="cb"><b><span class="tt">${esc(b.title)}</span>${isDemo(b)?' <span class="demot">Demo</span>':''}${(b.shared&&(b.mine||isAdm()))||(b.local&&b.saved)?`<button class="ren" data-act="ren" aria-label="Rename ${esc(b.title)}" title="Rename">✎</button>`:''}</b><span class="prod">Prod. by BeatRoom</span><span class="meta"><span>${b.bpm?esc(b.bpm)+' BPM':'BPM –'}</span><span>${esc(b.key||'Key –')}</span><span>${fmt(b.dur)}</span>${b.mood?`<span class="moodt">${esc(b.mood)}</span>`:''}</span><div class="prog"><i></i></div><div class="ra">${demoLocked(b)?'<span class="count demonote">Demo · listen only</span>':'<button class="btn sm" data-act="sing">Sing</button>'}${!isAdm()&&b.buyUrl?`<button class="btn sm buy" data-act="buy">${b.buyPrice?'Buy '+esc(b.buyPrice):'Buy'}</button>`:''}${isAdm()&&b.shared?`<button class="btn sm" data-act="mood" title="Mood and plays">${b.mood?esc(b.mood):'Mood'} · ▶ ${+b.plays||0}</button>`:''}${isAdm()&&b.shared?`<button class="btn sm" data-act="buyset">🛒 ${b.buyUrl?'Shop ✓':'Shop'}</button>`:''}${b.up&&b.asset&&ST.as?'<button class="btn sm" data-act="del">Remove</button>':''}${b.local&&!b.saved?'<button class="btn sm pri" data-act="save">Save</button>':''}${(b.local&&b.saved)||(b.shared&&(b.mine||isAdm()))?'<button class="btn sm" data-act="del">Remove</button>':''}</div></div></article>`;
+const cardHTML=b=>`<article class="card row" style="--c:${b.col}" data-id="${b.id}"><div class="cart">${art(b)}${b.up?`<span class="badge">${b.shared?(b.mine?'Your beat · Shared':'Shared'):b.local?(b.saved?'Saved ✓':'Not saved yet'):'Your upload'}</span>`:''}${isNew(b)?'<span class="newb">NEW</span>':''}${isDemo(b)?'<span class="demob">DEMO</span>':''}<button class="pp" data-act="play" aria-label="Play ${esc(b.title)}">${IPLAY}</button></div><div class="cb"><b><span class="tt">${esc(b.title)}</span>${isDemo(b)?' <span class="demot">Demo</span>':''}${(b.shared&&(b.mine||isAdm()))||(b.local&&b.saved)?`<button class="ren" data-act="ren" aria-label="Rename ${esc(b.title)}" title="Rename">✎</button>`:''}</b><span class="prod">Prod. by BeatRoom</span><span class="meta"><span>${b.bpm?esc(b.bpm)+' BPM':'BPM –'}</span><span>${esc(b.key||'Key –')}</span><span>${fmt(b.dur)}</span>${b.mood?`<span class="moodt">${esc(b.mood)}</span>`:''}</span><div class="prog"><i></i></div><div class="ra">${demoLocked(b)?'<span class="count demonote">Demo · listen only</span>':'<button class="btn sm" data-act="sing">Sing</button>'}${canDl(b)?'<button class="btn sm buy" data-act="dl" title="Free clean download">⬇ Free</button>':''}${isAdm()&&b.shared?`<button class="btn sm" data-act="mood" title="Mood and plays">${b.mood?esc(b.mood):'Mood'} · ▶ ${+b.plays||0}</button>`:''}${b.up&&b.asset&&ST.as?'<button class="btn sm" data-act="del">Remove</button>':''}${b.local&&!b.saved?'<button class="btn sm pri" data-act="save">Save</button>':''}${(b.local&&b.saved)||(b.shared&&(b.mine||isAdm()))?'<button class="btn sm" data-act="del">Remove</button>':''}</div></div></article>`;
 const upTile=g=>`<label class="card uptile" style="--c:${GEN[g].col}"><input type="file" class="upin" data-g="${g}" multiple accept="${ACCEPT}" aria-label="Upload beats to ${GEN[g].name}"><span class="plus">+</span><b>Upload beats</b><span>${SB.on?'Everyone with the link will see it':'Add your own '+GEN[g].name+' beats'} · MP3, WAV, M4A up to 20 MB</span></label>`;
 const INSP={drill:['Central Cee','Unknown T','K-Trap'],jazz:['Ezra Collective','Nubya Garcia','Norah Jones'],rock:['Arctic Monkeys','Royal Blood','Nirvana'],rnb:['J Hus','B Young','Not3s'],afro:['Burna Boy','Rema','Wizkid']};
 const BLURB={afro:'Log drums, shakers and bouncy West African grooves. Upload your afrobeats here.',rnb:'Smooth melodies, guitar strums and bouncy afro rhythms for love songs and vibes. Upload your R&B and afroswing beats here.',drill:'Dark piano, sliding 808s and skippy hi-hats. Upload your UK drill beats here.',jazz:'Smooth chords, swing and late-night grooves. Upload your jazz beats here.',rock:'Guitars, live drums and big choruses. Upload your rock beats here.'};
@@ -1777,7 +1777,7 @@ document.addEventListener('click',e=>{const tk=e.target.closest('[data-tsave],[d
  if(d.sc){scat=d.sc;renderPicker();return}
  if(d.pick){if(MX.picking)mxSetBeat(byId(d.pick));else select(byId(d.pick));closePicker();return}
  const row=t.closest('.row');if(!row)return;const b=byId(row.dataset.id);
- if(d.act==='play'){P.queue=lastList.map(x=>x.id);toggle(b)}else if(d.act==='del'){delBeat(b,t)}else if(d.act==='save'){saveLocal(b,t)}else if(d.act==='ren'){startRename(b,row)}else if(d.act==='buy'){openBuy(b)}else if(d.act==='buyset'){openBuySet(b)}else if(d.act==='mood'){openMoodSet(b)}else{select(b);location.hash='studio'}});
+ if(d.act==='play'){P.queue=lastList.map(x=>x.id);toggle(b)}else if(d.act==='del'){delBeat(b,t)}else if(d.act==='save'){saveLocal(b,t)}else if(d.act==='ren'){startRename(b,row)}else if(d.act==='buy'){openBuy(b)}else if(d.act==='dl'){openDl(b)}else if(d.act==='mood'){openMoodSet(b)}else{select(b);location.hash='studio'}});
 $('#fplay').onclick=()=>{if(P.b&&P.b.gk===cat){toggle(P.b);return}if(!lastList.length)return;P.queue=lastList.map(b=>b.id);toggle(lastList[0])};
 $('#q').addEventListener('input',e=>{q=e.target.value;renderList()});
 $('#sort').onchange=e=>{sortBy=e.target.value;renderList()};
@@ -2244,7 +2244,7 @@ document.addEventListener('click',e=>{const st=e.target.closest('[data-sr]');if(
  if(e.target.closest('#mtNotify'))mtNotify();
  if(e.target.closest('#mtLights')){const d=$('#mtDisco'),off=!d.classList.contains('off');d.classList.toggle('off',off);{const f=$('#mtFlash');if(f)f.classList.toggle('off',off)}$('#mtLights').textContent=off?'💡 Lights on':'💡 Lights off';try{localStorage.setItem('br-disco',off?'0':'1')}catch(_){}}});
 try{if(localStorage.getItem('br-disco')==='0'){const d=document.getElementById('mtDisco'),b=document.getElementById('mtLights');if(d)d.classList.add('off');{const f=document.getElementById('mtFlash');if(f)f.classList.add('off')}if(b)b.textContent='💡 Lights on'}}catch(e){}
-const MTNEW=['📲 Share your song as a video','🎯 Rhymes for your lyrics in the Studio','🎭 Filter beats by mood','★ Song of the week on the home page','🆕 New beats get a NEW badge','🔧 Fix my sound makes your voice clean'];let mtNi=0;
+const MTNEW=['⬇ Free clean beat downloads','📲 Share your song as a video','🎯 Rhymes for your lyrics in the Studio','🎭 Filter beats by mood','★ Song of the week on the home page','🆕 New beats get a NEW badge','🔧 Fix my sound makes your voice clean'];let mtNi=0;
 setInterval(()=>{const el=$('#mtNew'),sc=$('#maintScreen');if(!el||!sc||sc.hidden)return;el.style.opacity=0;setTimeout(()=>{mtNi=(mtNi+1)%MTNEW.length;el.textContent=MTNEW[mtNi];el.style.opacity=1},350)},4000);
 const MTN={want:false};
 async function mtNotify(){const b=$('#mtNotify');if(!('Notification' in window)){if(b)b.textContent='✓ Keep this page open, it reopens by itself at '+ukTime(MTS.end);MTN.want=true;return}
@@ -2284,12 +2284,12 @@ function renderHero(){const b=HX.b=hxPick(),card=$('#hxCard');if(!card)return;
  if(!b){$('#hxTitle').textContent='Beats loading…';$('#hxSub').innerHTML='&nbsp;';$('#hxBpm').textContent='';$('#hxBuy').hidden=true;return}
  $('#hxLbl').textContent=isNew(b)?'New beat':'Featured beat';$('#hxTitle').textContent=b.title;
  $('#hxSub').textContent=[b.genre,b.mood].filter(Boolean).join(' · ');$('#hxBpm').textContent=b.bpm?b.bpm+' BPM':'';
- $('#hxBuy').hidden=!(b.buyUrl&&!isAdm());if(b.buyUrl)$('#hxBuy').textContent='Buy clean '+(b.buyPrice||'£10');hxUI()}
+ $('#hxBuy').hidden=!canDl(b);hxUI()}
 function hxUI(){const card=$('#hxCard');if(!card)return;const on=!!(HX.b&&P.b===HX.b&&P.playing);card.classList.toggle('playing',on);$('#hxPlay').textContent=on?'❚❚':'▶';$('#hxPlay').setAttribute('aria-label',on?'Pause':'Play');const p2=$('#hxPlay2');if(p2)p2.textContent=on?'❚❚ Pause':'▶ Hear a beat'}
 function hxToggle(){if(!HX.b)renderHero();if(HX.b){toggle(HX.b);setTimeout(hxUI,60)}}
 document.addEventListener('click',e=>{if(e.target.closest('#hxPlay,#hxPlay2')){hxToggle();return}
  if(e.target.closest('#hxSing')){if(HX.b){select(HX.b);location.hash='studio'}else location.hash='studio';return}
- if(e.target.closest('#hxBuy')&&HX.b)openBuy(HX.b)});
+ if(e.target.closest('#hxBuy')&&HX.b)openDl(HX.b)});
 setInterval(hxUI,400);
 function renderSoon(){const el=$('#hxSoon');if(!el)return;const empty=ORDER.filter(k=>!libOf(k).length);
  document.querySelectorAll('#hmGenres .hm-g').forEach(a=>{const k=(a.getAttribute('href')||'').slice(1);a.hidden=empty.includes(k)&&empty.length<ORDER.length});$('#hmGenres').classList.toggle('one',ORDER.length-empty.length===1);
@@ -2347,6 +2347,22 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-showplay]'
  try{if(P.playing)pause()}catch(_){}if(!SHOW.audio){SHOW.audio=new Audio();SHOW.audio.onended=showUI}if(SHOW.cur!==x){SHOW.audio.src=sbPub(String(x.path));SHOW.cur=x}SHOW.audio.play().catch(()=>toast('Couldn’t play that song — try again.'));setTimeout(showUI,80)});
 setInterval(()=>{if(SHOW.audio&&!SHOW.audio.paused&&typeof P!=='undefined'&&P.playing)SHOW.audio.pause();showUI()},300);
 window.BRSHOW={list:()=>SHOW.list,src:()=>SHOW.src,reload:loadShowcase};
+/* ---------- free clean downloads ("free for profit", credit Prod. by BeatRoom) ---------- */
+const canDl=b=>!!(b&&b.shared&&b.path&&!demoLocked(b));
+const dlName=b=>`${String(b.title||'beat').replace(/[\\/:*?"<>|]+/g,'').trim()||'beat'} (Prod. by BeatRoom).${(String(b.path).split('.').pop()||'mp3').replace(/[^a-z0-9]/gi,'').slice(0,5)||'mp3'}`;
+function openDl(b){if(!canDl(b))return;$('#byT').textContent='Free clean beat';
+ $('#byBody').innerHTML=`<div class="bybeat" style="--c:${b.col}"><b>${esc(b.title)}</b><span class="prod">Prod. by BeatRoom</span></div>
+ <p class="byprice"><b>Free</b> · no sign-up</p>
+ <ul class="bylist"><li>Clean version, with no BeatRoom tag</li><li>Free for profit: Spotify, Apple Music, YouTube, TikTok, unlimited streams</li><li>Just credit <b>Prod. by BeatRoom</b> in your song title or description</li></ul>
+ <p class="mixhint"><a href="licence.html" target="_blank" rel="noopener">Read the free licence</a></p>
+ <button class="btn pri bygo" id="dlGo" type="button">⬇ Download ${esc(b.title)}</button><div class="status" id="dlStat"></div>`;
+ $('#dlGo').onclick=()=>dlBeat(b);$('#buysheet').hidden=false}
+async function dlBeat(b){const st=$('#dlStat'),bt=$('#dlGo');bt.disabled=true;st.textContent='Downloading…';
+ try{const r=await fetch(sbPub(String(b.path)));if(!r.ok)throw r.status;const bl=await r.blob(),name=dlName(b),f=new File([bl],name,{type:bl.type||'audio/mpeg'});BRDL.last={name,size:bl.size,type:f.type};
+  if(typeof downloads!=='undefined'&&downloads){await downloads.save({filename:name,data:f})}else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+  st.innerHTML='Saved ✓ Remember to credit <b>Prod. by BeatRoom</b>.';bt.disabled=false}
+ catch(e){st.textContent='Couldn’t download it — check your internet and try again.';bt.disabled=false}}
+window.BRDL={last:null,canDl,name:b=>dlName(b)};
 route();renderPicker();renderTakes();ui();loadLocal();Promise.resolve(initAdmin()).catch(()=>{}).finally(()=>{auInit();renderTakes()});loadShared();mkLoadShared();loadFeatured().then(loadShowcase);setInterval(()=>{if(!document.hidden){loadShared();mkLoadShared()}},60000);requestAnimationFrame(frame);
 connectStore();
 if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{downloads=d;renderTakes()}).catch(()=>{});
