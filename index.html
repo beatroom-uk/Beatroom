@@ -1371,16 +1371,46 @@ const MIXV={beat:.7,voice:1.5,hp:false,bt:0,vox:'studio'};
 try{const m=JSON.parse(localStorage.getItem('br-mix')||'null');if(m&&isFinite(m.beat)&&isFinite(m.voice)){MIXV.beat=Math.max(0,Math.min(1.2,m.beat));MIXV.voice=Math.max(.5,Math.min(3,m.voice));MIXV.hp=!!m.hp;MIXV.bt=Math.max(0,Math.min(.5,+m.bt||0));if(VOX_OK.includes(m.vox))MIXV.vox=m.vox}}catch(e){}
 /* ---------- studio vocal sound: EQ + compression + reverb ---------- */
 function vImpulse(c,sec,decay){const n=Math.floor(c.sampleRate*sec),b=c.createBuffer(2,n,c.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let lp=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;lp=lp*.55+w*.45;const t=i/n;d[i]=(i<c.sampleRate*.012?0:lp)*Math.pow(1-t,decay)}}return b}
+/* Pro vocal chain (order from pro rap/R&B engineers): rumble cut -> subtractive EQ -> fast comp -> de-esser
+   -> slow comp (serial compression) -> additive EQ (presence/air) -> gentle saturation -> doubler (width) -> sends (reverb/echo) */
+function satCurve(k){const n=2048,cv=new Float32Array(n),t=Math.tanh(k);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;cv[i]=Math.tanh(k*x)/t}return cv}
 function buildVox(c){const f=(type,fr,q,g)=>{const x=c.createBiquadFilter();x.type=type;x.frequency.value=fr;if(q!=null)x.Q.value=q;if(g!=null)x.gain.value=g;return x};
- const inp=c.createGain(),out=c.createGain(),raw=c.createGain(),proc=c.createGain(),wet=c.createGain();
- const hp=f('highpass',85,.7),mud=f('peaking',200,.8,1.5),box=f('peaking',480,1.1,-3.5),pres=f('peaking',2800,.7,1.5),air=f('peaking',6800,2.5,-5);const soft=f('lowpass',11000,.6);
- const comp=c.createDynamicsCompressor();comp.threshold.value=-22;comp.knee.value=18;comp.ratio.value=2.5;comp.attack.value=.012;comp.release.value=.25;
- const mk=c.createGain();mk.gain.value=1.45;
- const pre=c.createDelay(.2);pre.delayTime.value=.035;const rv=c.createConvolver();rv.buffer=vImpulse(c,2.4,2.6);const rvf=f('lowpass',4200,.7);const rvh=f('highpass',300,.7);
- inp.connect(raw);raw.connect(out);
- inp.connect(hp);hp.connect(mud);mud.connect(box);box.connect(pres);pres.connect(air);air.connect(soft);soft.connect(comp);comp.connect(mk);mk.connect(proc);proc.connect(out);
- mk.connect(pre);pre.connect(rvh);rvh.connect(rv);rv.connect(rvf);rvf.connect(wet);wet.connect(out);
+ const cmp=(th,kn,r,at,rl)=>{const x=c.createDynamicsCompressor();x.threshold.value=th;x.knee.value=kn;x.ratio.value=r;x.attack.value=at;x.release.value=rl;return x};
+ const inp=c.createGain(),sum=c.createGain(),raw=c.createGain(),proc=c.createGain(),wet=c.createGain();
+ const lim=cmp(-9,1,20,.001,.08),limG=c.createGain(),clip=c.createWaveShaper(),out=c.createGain();limG.gain.value=1.7;clip.curve=satCurve(1.1);clip.oversample='none';out.gain.value=.93;
+ sum.connect(lim);lim.connect(limG);limG.connect(clip);clip.connect(out);
+ // 1. clean up
+ const hp=f('highpass',90,.7),hp2=f('highpass',75,.7),hp3=f('highpass',60,.6),mud=f('peaking',250,1,-2),box=f('peaking',480,1.2,-3.5);
+ // 2. fast compressor catches peaks
+ const c1=cmp(-20,6,4,.003,.09),m1=c.createGain();m1.gain.value=1.25;
+ // 3. de-esser: split at 5.5k, squash only the harsh top band
+ const xo=4800,lo=f('lowpass',xo,.707),lo2=f('lowpass',xo,.707),hi=f('highpass',xo,.707),hi2=f('highpass',xo,.707),des=cmp(-46,3,20,.001,.05),dsum=c.createGain();
+ const lo3=f('lowpass',6000,.707),lo4=f('lowpass',6000,.707),hi3=f('highpass',6000,.707),hi4=f('highpass',6000,.707),des2=cmp(-44,3,12,.001,.05),dsum2=c.createGain();
+ // 4. slow compressor for an even level
+ const c2=cmp(-18,12,2.5,.02,.3),m2=c.createGain();m2.gain.value=1.5;
+ // 5. tone: presence + air, a touch of harshness cut
+ const pres=f('peaking',3000,.8,2),harsh=f('peaking',7200,2.5,-2.5),air=f('highshelf',12000,null,1.5),soft=f('lowpass',16000,.5);
+ // 6. parallel saturation (warmth, sits in the beat, sounds louder)
+ const dry=c.createGain(),sat=c.createWaveShaper(),satG=c.createGain(),satHp=f('highpass',150,.7),core=c.createGain();sat.curve=satCurve(2.2);sat.oversample='2x';dry.gain.value=.78;satG.gain.value=.32;
+ // 7. doubler: two short, slightly moving copies left/right for width
+ const mk=(ms,rate,pan)=>{const d=c.createDelay(.06);d.delayTime.value=ms/1000;const l=c.createOscillator(),lg=c.createGain();l.frequency.value=rate;lg.gain.value=.0012;l.connect(lg);lg.connect(d.delayTime);try{l.start()}catch(e){}
+  const g=c.createGain();g.gain.value=.2;const p=c.createStereoPanner?c.createStereoPanner():c.createGain();if(p.pan)p.pan.value=pan;d.connect(g);g.connect(p);return{d,p,l}};
+ const dl1=mk(13,.23,-.75),dl2=mk(21,.31,.75);
+ // 8. reverb send (pre-delay, plate-ish)
+ const pre=c.createDelay(.2);pre.delayTime.value=.03;const rv=c.createConvolver();rv.buffer=vImpulse(c,2.2,2.8);const rvf=f('lowpass',5000,.7);const rvh=f('highpass',350,.7);
+ inp.connect(raw);raw.connect(sum);
+ inp.connect(hp);hp.connect(hp2);hp2.connect(hp3);hp3.connect(mud);mud.connect(box);box.connect(c1);c1.connect(m1);
+ m1.connect(lo);lo.connect(lo2);lo2.connect(dsum);m1.connect(hi);hi.connect(hi2);hi2.connect(des);des.connect(dsum);
+ dsum.connect(c2);c2.connect(m2);m2.connect(pres);pres.connect(harsh);harsh.connect(air);
+ air.connect(lo3);lo3.connect(lo4);lo4.connect(dsum2);air.connect(hi3);hi3.connect(hi4);hi4.connect(des2);des2.connect(dsum2);dsum2.connect(soft);
+ soft.connect(dry);dry.connect(core);soft.connect(satHp);satHp.connect(sat);sat.connect(satG);satG.connect(core);
+ core.connect(proc);core.connect(dl1.d);core.connect(dl2.d);dl1.p.connect(proc);dl2.p.connect(proc);proc.connect(sum);
+ core.connect(pre);pre.connect(rvh);rvh.connect(rv);rv.connect(rvf);rvf.connect(wet);wet.connect(sum);
  return{in:inp,out,raw,proc,wet}}
+/* beat makes room for the voice: dips ~3 dB while you sing (computed from the vocal itself) */
+function duckCurve(vbuf,vo,dur,depth=.3){const sr=vbuf.sampleRate,hop=Math.round(sr*.02),d=vbuf.getChannelData(0),n=Math.max(2,Math.ceil(dur/.02)),cv=new Float32Array(n);let e=0;
+ let mx=0;const lv=new Float32Array(n);for(let k=0;k<n;k++){const i0=Math.round((k*.02+vo)*sr);let s=0,m=0;for(let i=i0;i<i0+hop;i++){if(i<0||i>=d.length)continue;s+=d[i]*d[i];m++}lv[k]=m?Math.sqrt(s/m):0;if(lv[k]>mx)mx=lv[k]}
+ const th=mx*.12;for(let k=0;k<n;k++){const on=lv[k]>th?1:0;e=on>e?e+(on-e)*.5:e+(on-e)*.06;cv[k]=1-depth*e}return cv}
 const VOX={studio:{raw:0,proc:1,wet:.3},clean:{raw:0,proc:1,wet:0},raw:{raw:1,proc:0,wet:0}};
 function setVox(fx){if(!fx)return;const v=VOX[MIXV.vox]||VOX.studio;fx.raw.gain.value=v.raw;fx.proc.gain.value=v.proc;fx.wet.gain.value=v.wet}
 /* ---------- studio: choose beat, mic, my recordings ---------- */
@@ -1523,8 +1553,9 @@ async function mxBeatBuf(){const b=MX.beat;if(!b||b.type!=='file')return null;tr
 const echoTime=()=>{const b=MX.beat;return b&&+b.bpm>0?Math.min(1.5,60/b.bpm*.75):.33};
 function mxFx(n){if(!n)return;const s=MX.s,v=VOX[s.tone]||VOX.studio;if(n.bG)n.bG.gain.value=s.bv/100;if(n.vG)n.vG.gain.value=s.vv/100;
  if(n.fx){n.fx.raw.gain.value=v.raw;n.fx.proc.gain.value=v.proc;n.fx.wet.gain.value=s.rev/100*.6}if(n.es)n.es.gain.value=s.echo/100*.5}
-function mxBuild(c,out,when,at,vbuf,beatBuf){const s=MX.s,b=MX.beat,n={};
- const bG=c.createGain();bG.connect(out);n.bG=bG;
+function mxBuild(c,outFinal,when,at,vbuf,beatBuf){const s=MX.s,b=MX.beat,n={};
+ const lim=c.createDynamicsCompressor();lim.threshold.value=-4;lim.knee.value=2;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.12;const limG=c.createGain();limG.gain.value=1.18;lim.connect(limG);limG.connect(outFinal);const out=c.createGain();out.connect(lim);n.lim=lim;
+ const bG=c.createGain(),duck=c.createGain();bG.connect(duck);duck.connect(out);n.bG=bG;n.duck=duck;
  if(b){if(b.type==='file'){if(beatBuf&&at<beatBuf.duration){const src=c.createBufferSource();src.buffer=beatBuf;src.connect(bG);src.start(when,at);n.bs=src}}
   else{const syn=new Synth(c,bG);syn.out.gain.value=b.lvl||1;const sd=sdOf(b),total=b.bars*16;
    for(let st=Math.max(0,Math.ceil(at/sd-1e-6));st<total;st++){try{GEN[b.gk].play(syn,b,Math.floor(st/16),st%16,when+st*sd-at,sd)}catch(e){}}n.syn=syn}
@@ -1532,7 +1563,8 @@ function mxBuild(c,out,when,at,vbuf,beatBuf){const s=MX.s,b=MX.beat,n={};
  if(vbuf){const src=c.createBufferSource();src.buffer=vbuf;const vG=c.createGain(),fx=buildVox(c);src.connect(vG);vG.connect(fx.in);fx.out.connect(out);
   const es=c.createGain(),dl=c.createDelay(2),fb=c.createGain(),lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;dl.delayTime.value=echoTime();fb.gain.value=.38;
   fx.out.connect(es);es.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(out);Object.assign(n,{vs:src,vG,fx,es});
-  const vo=at+(MX.v.lead||0)-s.nud/1000;if(vo>=0){if(vo<vbuf.duration)src.start(when,vo)}else src.start(when-vo,0)}
+  const vo=at+(MX.v.lead||0)-s.nud/1000;if(vo>=0){if(vo<vbuf.duration)src.start(when,vo)}else src.start(when-vo,0)
+  try{const dd=Math.max(.1,vbuf.duration-Math.max(0,vo)+Math.max(0,-vo));const cv=duckCurve(vbuf,vo,dd);duck.gain.setValueCurveAtTime(cv,when,dd);n.duckCv=cv}catch(e){}}
  mxFx(n);return n}
 function mxDur(){const b=MX.beat;let bd=0;if(b)bd=b.type==='file'?(b.buf?b.buf.duration:(+b.dur||0)):(+b.dur||0);
  const vd=MX.v?(MX.raw?MX.raw.duration:(+MX.v.dur||0))-(MX.v.lead||0)+MX.s.nud/1000:0;return Math.max(bd,vd,0)}
@@ -2363,6 +2395,7 @@ async function dlBeat(b){const st=$('#dlStat'),bt=$('#dlGo');bt.disabled=true;st
   st.innerHTML='Saved ✓ Remember to credit <b>Prod. by BeatRoom</b>.';bt.disabled=false}
  catch(e){st.textContent='Couldn’t download it — check your internet and try again.';bt.disabled=false}}
 window.BRDL={last:null,canDl,name:b=>dlName(b)};
+window.BRVOX={buildVox,duckCurve,VOX:()=>VOX};
 route();renderPicker();renderTakes();ui();loadLocal();Promise.resolve(initAdmin()).catch(()=>{}).finally(()=>{auInit();renderTakes()});loadShared();mkLoadShared();loadFeatured().then(loadShowcase);setInterval(()=>{if(!document.hidden){loadShared();mkLoadShared()}},60000);requestAnimationFrame(frame);
 connectStore();
 if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{downloads=d;renderTakes()}).catch(()=>{});

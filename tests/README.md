@@ -11,3 +11,5 @@ Run any with `python3 tests/<name>/run.py`. Needs playwright + Chrome.
 
 ## free-download
 `python3 tests/daytime.py tests/free-download/run.py` — beats are free: ⬇ Free on every beat except demos, no Buy/£ anywhere, the downloaded file is byte-for-byte the clean beat with a 'Prod. by BeatRoom' name, licence + privacy pages say free. (Replaces the old shop test, retired when the £10 shop was removed on 30 Dec 2026.)
+
+- **pro-vocal/** — runs a test voice through the old and new vocal chain and measures evenness, harsh S sounds, rumble, loudness, width, clipping and beat ducking.
